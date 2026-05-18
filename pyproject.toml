@@ -1,0 +1,25 @@
+[project]
+name = "tia-automation"
+version = "0.1.0"
+description = "TIA Portal automation pipeline — IO list to PLC project source files"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openpyxl>=3.1",
+    "jinja2>=3.1",
+    "pytest>=8.0",
+    "pythonnet>=3.0.5",
+    "packaging>=26.2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+]
+
+# siemens_tia_scripting must be installed manually from the local .whl file.
+# Python 3.12 ONLY (cp312 wheel):
+#
+#   uv pip install "C:\Users\user015\Documents\109742322_TIA_Scripting_Python_CODE_V1_2_1\install\siemens_tia_scripting-1.2.1-cp312-cp312-win_amd64.whl"
+#
+# Do NOT add it to [project.dependencies] — it is not on PyPI.
+
+[tool.uv]
+python-preference = "managed"
