@@ -1,0 +1,9 @@
+CPU,Area,Device_Type,Device_N,Instance,Tag_Name,Tag_Table,IO_Type,Data_Type,Address,Comment
+ET 200SP,TR01,XV,01,XV01:UDT_DS_Valve,XV01.ZSL,DigitalInputs,DI,Bool,%I0.0,XV01 limit switch closed (DS forced)
+ET 200SP,TR01,XV,01,XV01:UDT_DS_Valve,XV01.ZSH,DigitalInputs,DI,Bool,%I0.1,XV01 limit switch open (DS forced)
+ET 200SP,TR01,XV,01,XV01:UDT_DS_Valve,XV01.XY1,DigitalOutputs,DO,Bool,%Q0.0,XV01 solenoid 1
+ET 200SP,TR01,XV,01,XV01:UDT_DS_Valve,XV01.XY2,DigitalOutputs,DO,Bool,%Q0.1,XV01 solenoid 2
+ET 200SP,TR01,XV,02,XV02:UDT_SS_Valve,XV02.ZSL,DigitalInputs,DI,Bool,%I0.2,XV02 limit switch closed (SS forced)
+ET 200SP,TR01,XV,02,XV02:UDT_SS_Valve,XV02.ZSH,DigitalInputs,DI,Bool,%I0.3,XV02 limit switch open (SS forced)
+ET 200SP,TR01,XV,02,XV02:UDT_SS_Valve,XV02.XY,DigitalOutputs,DO,Bool,%Q0.2,XV02 solenoid
+ET 200SP,,PSL,01,,PSL01.signal,DigitalInputs,DI,Bool,%I0.4,Raw pressure switch (no device)

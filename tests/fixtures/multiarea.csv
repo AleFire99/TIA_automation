@@ -1,0 +1,11 @@
+CPU,Area,Device_Type,Device_N,Instance,Tag_Name,Tag_Table,IO_Type,Data_Type,Address,Comment
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.ZSL,DigitalInputs,DI,Bool,%I0.0,TR01 XV01 limit switch closed
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.ZSH,DigitalInputs,DI,Bool,%I0.1,TR01 XV01 limit switch open
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.XY,DigitalOutputs,DO,Bool,%Q0.0,TR01 XV01 solenoid
+ET 200SP,TR01,VC,,TR01.Nolvac,TR01.Nolvac.AI_Pressure,AnalogInputs,AI,Int,%IW100,TR01 Nolvac vacuum pressure
+ET 200SP,TR02,XV,01,TR02.XV01,TR02.XV01.ZSL,DigitalInputs,DI,Bool,%I1.0,TR02 XV01 limit switch closed
+ET 200SP,TR02,XV,01,TR02.XV01,TR02.XV01.ZSH,DigitalInputs,DI,Bool,%I1.1,TR02 XV01 limit switch open
+ET 200SP,TR02,XV,01,TR02.XV01,TR02.XV01.XY,DigitalOutputs,DO,Bool,%Q1.0,TR02 XV01 solenoid
+CPU2,TR03,XV,02,TR03.XV02,TR03.XV02.ZSL,DigitalInputs,DI,Bool,%I0.0,TR03 XV02 limit switch closed
+CPU2,TR03,XV,02,TR03.XV02,TR03.XV02.ZSH,DigitalInputs,DI,Bool,%I0.1,TR03 XV02 limit switch open
+CPU2,TR03,XV,02,TR03.XV02,TR03.XV02.XY,DigitalOutputs,DO,Bool,%Q0.0,TR03 XV02 solenoid

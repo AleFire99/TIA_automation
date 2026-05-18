@@ -1,0 +1,158 @@
+"""File upload routes — xlsx IO list + AML hardware config."""
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException, UploadFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
+from pipeline.parse import read_io_list
+from pipeline.resolve import (
+    load_udts,
+    build_sig_lookup,
+    detect_device_udts,
+)
+from app.state import session, DeviceEntry as StateDevice
+from app.aml_parser import parse_aml
+
+router = APIRouter(tags=["files"])
+
+# Temp dir persists for process lifetime
+_UPLOAD_DIR = Path(tempfile.mkdtemp(prefix="nte_configurator_"))
+
+
+@router.post("/upload/xlsx")
+async def upload_xlsx(file: UploadFile):
+    if not file.filename.endswith((".xlsx", ".xls", ".csv")):
+        raise HTTPException(400, "Expected .xlsx or .csv file")
+
+    dest = _UPLOAD_DIR / file.filename
+    dest.write_bytes(await file.read())
+    session.xlsx_path = dest
+
+    try:
+        rows = read_io_list(dest)
+    except Exception as e:
+        raise HTTPException(422, str(e))
+
+    session.parsed_rows = rows
+    # Derive project name from filename
+    if not session.config.project_name:
+        session.config.project_name = dest.stem
+
+    row_dicts = [
+        {
+            "cpu": r.cpu,
+            "io_type": r.io_type,
+            "address": r.address,
+            "tag_name": r.tag_name,
+            "tag_table": r.tag_table,
+            "instance": r.instance,
+            "comment": r.comment,
+        }
+        for r in rows
+    ]
+
+    raw_count = sum(1 for r in rows if not r.instance)
+    return {
+        "filename": file.filename,
+        "rows": row_dicts,
+        "total": len(rows),
+        "raw_signals": raw_count,
+        "project_name": session.config.project_name,
+    }
+
+
+@router.post("/upload/aml")
+async def upload_aml(file: UploadFile):
+    if not file.filename.endswith(".aml"):
+        raise HTTPException(400, "Expected .aml file")
+
+    dest = _UPLOAD_DIR / file.filename
+    dest.write_bytes(await file.read())
+    session.aml_path = dest
+
+    try:
+        hw = parse_aml(dest)
+    except Exception as e:
+        raise HTTPException(422, f"Failed to parse AML: {e}")
+
+    plc_name = hw["plc_device"]
+    session.plc_device = plc_name
+
+    # Auto-resolve devices if xlsx already loaded
+    devices = []
+    if session.parsed_rows:
+        devices = _resolve_devices(session.parsed_rows)
+        session.devices = devices
+
+    return {
+        "filename": file.filename,
+        "plc_device": plc_name,
+        "stations": hw["stations"],
+        "grand_totals": hw["grand_totals"],
+        "devices": [_device_to_dict(d) for d in devices],
+    }
+
+
+@router.delete("/upload")
+async def reset_uploads():
+    """Clear uploaded files and session state."""
+    session.xlsx_path = None
+    session.aml_path = None
+    session.plc_device = None
+    session.parsed_rows = []
+    session.devices = []
+    session.config.project_name = ""
+    return {"ok": True}
+
+
+# ── helpers ──────────────────────────────────────────────────────────────────
+
+
+def _resolve_devices(rows) -> list[StateDevice]:
+    """Run resolve_devices pipeline on parsed rows."""
+    try:
+        udts = load_udts()
+        sig_lookup = build_sig_lookup(udts)
+        top_udt_map = detect_device_udts(rows, udts, sig_lookup)
+    except SystemExit:
+        # manifest not found — return empty, frontend shows warning
+        return []
+
+    seen: dict[tuple, StateDevice] = {}
+    idx = 0
+    for r in rows:
+        if not r.instance:
+            continue
+        top_dev = r.instance.split(".")[0]
+        key = (r.cpu, r.area, top_dev)
+        if key in seen:
+            seen[key].sigs += 0  # count already incremented below
+            continue
+        udt = top_udt_map.get(key, "")
+        path = f"{r.area}.{top_dev}" if r.area else top_dev
+        sigs = sum(
+            1 for rx in rows
+            if rx.instance and rx.instance.split(".")[0] == top_dev and rx.cpu == r.cpu
+        )
+        status = "Resolved" if udt else "Unresolved"
+        entry = StateDevice(idx=idx, path=path, tag=top_dev, udt=udt, sigs=sigs, status=status)
+        seen[key] = entry
+        idx += 1
+
+    return list(seen.values())
+
+
+def _device_to_dict(d: StateDevice) -> dict:
+    return {
+        "idx": d.idx,
+        "path": d.path,
+        "tag": d.tag,
+        "udt": d.udt,
+        "sigs": d.sigs,
+        "status": d.status,
+    }

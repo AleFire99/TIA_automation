@@ -1,0 +1,38 @@
+"""In-memory session state — single-user local tool, no persistence needed."""
+from __future__ import annotations
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+
+@dataclass
+class DeviceEntry:
+    idx: int
+    path: str          # e.g. TR01.XV01
+    tag: str           # e.g. XV01
+    udt: str           # e.g. UDT_SS_Valve
+    sigs: int
+    status: str        # Resolved | Ambiguous | Unresolved
+
+
+@dataclass
+class PipelineConfig:
+    project_name: str = ""
+    output_dir: str = ""              # parent folder for new TIA Portal project
+    dry_run: bool = False
+    copy_lib_types: bool = True
+    import_lib_blocks: bool = False
+
+
+@dataclass
+class Session:
+    xlsx_path: Optional[Path] = None
+    aml_path: Optional[Path] = None
+    plc_device: Optional[str] = None  # detected from AML
+    parsed_rows: list = field(default_factory=list)
+    devices: list[DeviceEntry] = field(default_factory=list)
+    config: PipelineConfig = field(default_factory=PipelineConfig)
+
+
+# Module-level singleton — replaced on new upload
+session = Session()

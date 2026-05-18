@@ -1,0 +1,25 @@
+{
+    S7_EditorMode := "SCL";
+    S7_GenerateENOforSCL := "TRUE";
+    S7_IECCheck := "TRUE";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+FUNCTION "FC_FB_Calls" : Void
+    { S7_Language := "SCL" }
+    NETWORK
+{% for region in regions %}
+        REGION {{ region.label }}
+{% for line in region.lines %}
+            {{ line }}
+{% endfor %}
+        END_REGION
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+{% if not regions %}
+        // no mapped devices
+{% endif %}
+    END_NETWORK
+END_FUNCTION

@@ -1,0 +1,40 @@
+{
+    S7_EditorMode := "SCL";
+    S7_GenerateENOforSCL := "TRUE";
+    S7_IECCheck := "TRUE";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+FUNCTION "FC_IO_Map" : Void
+    { S7_Language := "SCL" }
+    NETWORK
+{% if di_by_area %}
+        REGION Inputs
+{% for area, lines in di_by_area.items() %}
+            REGION {{ area }}
+{% for line in lines %}
+                {{ line }}
+{% endfor %}
+            END_REGION
+{% endfor %}
+        END_REGION
+{% endif %}
+{% if do_by_area %}
+{% if di_by_area %}
+
+{% endif %}
+        REGION Outputs
+{% for area, lines in do_by_area.items() %}
+            REGION {{ area }}
+{% for line in lines %}
+                {{ line }}
+{% endfor %}
+            END_REGION
+{% endfor %}
+        END_REGION
+{% endif %}
+{% if not di_by_area and not do_by_area %}
+        // no mapped signals
+{% endif %}
+    END_NETWORK
+END_FUNCTION

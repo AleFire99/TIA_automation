@@ -1,0 +1,15 @@
+[tia]
+# Full path to the AleFire-Library .al20 global library file
+library_path = "C:/Users/user015/Desktop/Projects/Libreria software/AleFire-Library/AleFire-Library.al20"
+
+# TIA Portal version to attach to. Leave empty to use latest installed.
+version = ""
+
+[knowledge]
+# Path to tia-knowledge repo's dist/library_manifest.json
+# Can be absolute or relative to this config.toml
+manifest_path = "../tia-knowledge/dist/library_manifest.json"
+
+# Paths to library source files (used by --import-library fallback in tia_import.py)
+fb_sources  = "../tia-knowledge/sources/FBs"
+udt_sources = "../tia-knowledge/sources/UDTs"

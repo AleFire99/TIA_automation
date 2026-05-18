@@ -1,0 +1,24 @@
+CPU,Area,Device_Type,Device_N,Instance,Tag_Name,Tag_Table,IO_Type,Data_Type,Address,Comment
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.ZSL,DigitalInputs,DI,Bool,%I0.0,TR01 XV01 limit switch closed
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.ZSH,DigitalInputs,DI,Bool,%I0.1,TR01 XV01 limit switch open
+ET 200SP,TR01,XV,01,TR01.XV01,TR01.XV01.XY,DigitalOutputs,DO,Bool,%Q0.0,TR01 XV01 solenoid command
+ET 200SP,TR01,XV,02,TR01.XV02,TR01.XV02.ZSL,DigitalInputs,DI,Bool,%I0.2,TR01 XV02 limit switch closed
+ET 200SP,TR01,XV,02,TR01.XV02,TR01.XV02.ZSH,DigitalInputs,DI,Bool,%I0.3,TR01 XV02 limit switch open
+ET 200SP,TR01,XV,02,TR01.XV02,TR01.XV02.XY,DigitalOutputs,DO,Bool,%Q0.1,TR01 XV02 solenoid command
+ET 200SP,TR01,XV,03,XV03:UDT_DS_Valve,XV03.ZSL,DigitalInputs,DI,Bool,%I0.4,TR01 XV03 limit switch closed (DS forced)
+ET 200SP,TR01,XV,03,XV03:UDT_DS_Valve,XV03.ZSH,DigitalInputs,DI,Bool,%I0.5,TR01 XV03 limit switch open (DS forced)
+ET 200SP,TR01,XV,03,XV03:UDT_DS_Valve,XV03.XY1,DigitalOutputs,DO,Bool,%Q0.2,TR01 XV03 solenoid open
+ET 200SP,TR01,XV,03,XV03:UDT_DS_Valve,XV03.XY2,DigitalOutputs,DO,Bool,%Q0.3,TR01 XV03 solenoid close
+ET 200SP,TR02,DIV,01,TR02.DIV01,TR02.DIV01.ZSL,DigitalInputs,DI,Bool,%I1.0,TR02 DIV01 limit switch closed
+ET 200SP,TR02,DIV,01,TR02.DIV01,TR02.DIV01.ZSH,DigitalInputs,DI,Bool,%I1.1,TR02 DIV01 limit switch open
+ET 200SP,TR02,DIV,01,TR02.DIV01,TR02.DIV01.XY1,DigitalOutputs,DO,Bool,%Q1.0,TR02 DIV01 solenoid A
+ET 200SP,TR02,DIV,01,TR02.DIV01,TR02.DIV01.XY2,DigitalOutputs,DO,Bool,%Q1.1,TR02 DIV01 solenoid B
+ET 200SP,TR02,VC,,TR02.Nolvac,TR02.Nolvac.AI_Vac,AnalogInputs,AI,Int,%IW100,TR02 Nolvac vacuum level
+ET 200SP,TR02,VC,,TR02.Nolvac,TR02.Nolvac.XY,DigitalOutputs,DO,Bool,%Q1.2,TR02 Nolvac solenoid
+ET 200SP,TR03,WI,,TR03.LoadCell,TR03.LoadCell.AI_Weight,AnalogInputs,AI,DInt,%IW200,TR03 load cell gross weight
+ET 200SP,TR03,WI,,TR03.LoadCell,TR03.LoadCell.AO_Setpoint,AnalogOutputs,AO,Int,%QW100,TR03 load cell setpoint
+ET 200SP,,PSL,01,,PSL01,DigitalInputs,DI,Bool,%I2.0,General pressure switch low
+ET 200SP,,E_STOP,,,E_STOP_Line1,DigitalInputs,DI,Bool,%I2.1,Emergency stop line 1
+CPU2,TR04,XV,01,TR04.XV01,TR04.XV01.ZSL,DigitalInputs,DI,Bool,%I0.0,TR04 XV01 limit switch closed
+CPU2,TR04,XV,01,TR04.XV01,TR04.XV01.ZSH,DigitalInputs,DI,Bool,%I0.1,TR04 XV01 limit switch open
+CPU2,TR04,XV,01,TR04.XV01,TR04.XV01.XY,DigitalOutputs,DO,Bool,%Q0.0,TR04 XV01 solenoid command

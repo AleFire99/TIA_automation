@@ -1,0 +1,2 @@
+CPU,Area,Instance,Tag_Name,Tag_Table,Address,Comment
+ET 200SP,TR01,XV01,XV01.ZSL,DigitalInputs,%I0.0,Missing IO_Type and Data_Type columns

@@ -1,0 +1,22 @@
+{
+    S7_Optimized := "TRUE";
+    S7_StandardRetain := "FALSE";
+    S7_Version := "0.1"
+}
+DATA_BLOCK Plant
+    VAR
+{% for area in areas_with_devices %}
+        {{ area.name }} : STRUCT
+{% for d in area.devices %}
+            {{ d.dev }} : _.{{ d.udt }};
+{% endfor %}
+        END_STRUCT;
+{% endfor %}
+{% for d in root_devices %}
+        {{ d.dev }} : _.{{ d.udt }};
+{% endfor %}
+{% if not areas_with_devices and not root_devices %}
+        // no devices
+{% endif %}
+    END_VAR
+END_DATA_BLOCK

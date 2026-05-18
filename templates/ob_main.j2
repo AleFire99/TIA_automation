@@ -1,0 +1,31 @@
+{
+    S7_EditorMode := "SCL";
+    S7_GenerateENOforSCL := "TRUE";
+    S7_IECCheck := "TRUE";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+ORGANIZATION_BLOCK "Main"
+    { S7_Language := "SCL" }
+    NETWORK
+        REGION 1 - Mapping
+            IF NOT "HMI".simulation_mode THEN
+                "FC_IO_Map"();
+            END_IF;
+            "FC_FB_Calls"();
+            "FC_HMI_Wiring"();
+        END_REGION
+
+        REGION 2 - Simulation
+            IF "HMI".simulation_mode THEN
+                "FC_Simulation"();
+            END_IF;
+        END_REGION
+{% for region in extra_regions %}
+
+        REGION {{ region.label }}
+            "{{ region.call }}"();
+        END_REGION
+{% endfor %}
+    END_NETWORK
+END_ORGANIZATION_BLOCK

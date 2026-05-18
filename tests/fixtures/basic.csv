@@ -1,0 +1,5 @@
+CPU,Area,Device_Type,Device_N,Instance,Tag_Name,Tag_Table,IO_Type,Data_Type,Address,Comment
+ET 200SP,,XV,01,XV01,XV01.ZSL,DigitalInputs,DI,Bool,%I0.0,XV01 limit switch closed
+ET 200SP,,XV,01,XV01,XV01.ZSH,DigitalInputs,DI,Bool,%I0.1,XV01 limit switch open
+ET 200SP,,XV,01,XV01,XV01.XY,DigitalOutputs,DO,Bool,%Q0.0,XV01 solenoid command
+ET 200SP,,XY,01,XY01,XY01.CMD,DigitalOutputs,DO,Bool,%Q0.1,XY01 direct solenoid
