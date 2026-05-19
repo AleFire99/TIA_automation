@@ -8,13 +8,13 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8766',
+        target: 'http://localhost:8765',
         changeOrigin: true,
       },
     },
   },
   build: {
-    outDir: '../backend/static',
+    outDir: '../app/static',
     emptyOutDir: true,
   },
 })

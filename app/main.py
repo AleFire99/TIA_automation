@@ -38,7 +38,7 @@ app.include_router(pipeline.router,  prefix="/api")
 
 # Serve built frontend (production)
 STATIC = Path(__file__).parent / "static"
-if STATIC.exists():
+if STATIC.exists() and (STATIC / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(STATIC / "assets")), name="assets")
 
     @app.get("/{full_path:path}", include_in_schema=False)

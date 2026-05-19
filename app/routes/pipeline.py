@@ -265,23 +265,17 @@ def _latest_version_str(versions) -> str:
     return max(parsed, key=lambda x: x[0])[1] if parsed else "0.0.0"
 
 
-def _desc_to_folder(desc: str) -> str:
-    """Convert manifest description to PLC folder path.
-    "99 - Library / Objects / Valves / Butterfly / SS" → "99 - Library/Objects/Valves/Butterfly/SS"
-    """
-    return desc.replace(" / ", "/")
-
-
 def _build_needed_type_map() -> dict[str, str]:
-    """Return {type_name: plc_folder} for all library types needed by session devices.
+    """Return {type_name: ""} for all library types needed by session devices.
 
     Includes:
-    - UDT types themselves (e.g. UDT_Filter_2_sleeves) — must be instantiated before FBs
-    - Sub-device UDT types (e.g. UDT_Solenoid_valve inside UDT_Filter_2_sleeves)
+    - UDT types (e.g. UDT_Filter_2_sleeves) and their sub-device UDTs
     - Controlling FB types (e.g. Filter_2_sleeves)
     - Simulation FB types (e.g. SS_valve_simulator)
 
-    Folder derived from manifest description — authoritative, not walk-derived.
+    Folder is always "" — types placed at project library root.
+    Description field is not used: it now contains human-readable comments,
+    not folder paths, so using it would create garbage folder names in TIA.
     """
     import json
     manifest = json.loads(cfg.MANIFEST_PATH.read_text())
@@ -297,20 +291,16 @@ def _build_needed_type_map() -> dict[str, str]:
 
     type_to_folder: dict[str, str] = {}
     for udt_name in expanded:
-        udt_info = manifest.get("udts", {}).get(udt_name, {})
-        plc_folder = _desc_to_folder(udt_info.get("description", ""))
-        if not plc_folder:
-            continue
-        type_to_folder[udt_name] = plc_folder  # instantiate UDT from library (creates linked type)
+        type_to_folder[udt_name] = ""
         fb_entry = manifest.get("fbs", {}).get(udt_name)
         if not fb_entry:
             continue
         ctrl = fb_entry.get("ctrl")
         sim  = fb_entry.get("sim")
         if ctrl:
-            type_to_folder[ctrl["name"]] = plc_folder
+            type_to_folder[ctrl["name"]] = ""
         if sim:
-            type_to_folder[sim["name"]] = plc_folder
+            type_to_folder[sim["name"]] = ""
     return type_to_folder
 
 
@@ -380,7 +370,7 @@ async def _step_libcopy(project_name: str, cfg_s, portal, plc, project):
                 latest = _latest_version_str(versions)
                 entry = {
                     "name": t.Name,
-                    "plc_folder": type_to_folder[t.Name],  # from manifest — always correct
+                    "plc_folder": folder_path.removeprefix("Types/") if folder_path != "Types" else "",
                     "latest_version": latest,
                     "copy_ok": False,
                 }
@@ -411,11 +401,13 @@ async def _step_libcopy(project_name: str, cfg_s, portal, plc, project):
                      "text": f"Phase 1 done: {copied}/{len(type_to_folder)} types copied"})
 
         # ── Phase 2: siemens_tia_scripting — instantiate from project library ─────
-        # UDTs first (must exist in PLC data types before FBs that reference them)
+        # FBs first: TIA auto-instantiates UDT dependencies at the correct path.
+        # Then standalone UDTs (no corresponding FB). Instantiating UDTs before FBs
+        # causes "instance exists in another path" conflicts.
         proj_lib = project.get_project_library()
         ok = fail = skip = 0
-        udt_first = sorted(entries, key=lambda e: (0 if e["name"].startswith("UDT_") else 1, e["name"]))
-        for e in udt_first:
+        fbs_first = sorted(entries, key=lambda e: (0 if not e["name"].startswith("UDT_") else 1, e["name"]))
+        for e in fbs_first:
             if not e["copy_ok"]:
                 skip += 1
                 continue
@@ -427,13 +419,22 @@ async def _step_libcopy(project_name: str, cfg_s, portal, plc, project):
                 if ver_obj is None:
                     fail += 1
                     continue
-                ver_obj.instantiate(device_name=plc.get_name(), folder_path=e["plc_folder"])
+                inst_kw: dict = {"device_name": plc.get_name()}
+                if e["plc_folder"]:
+                    inst_kw["folder_path"] = e["plc_folder"]
+                ver_obj.instantiate(**inst_kw)
                 ok += 1
-                logs.append({"level": "INFO",
-                             "text": f"Instantiated {e['name']} → {e['plc_folder']}"})
+                loc = f" → {e['plc_folder']}" if e["plc_folder"] else ""
+                logs.append({"level": "INFO", "text": f"Instantiated {e['name']}{loc}"})
             except Exception as ex:
-                short = str(ex).split("\n")[0]
-                if "instance exists" in short.lower() or "cannot instantiate" in short.lower():
+                full = str(ex)
+                short = full.split("\n")[0]
+                already = (
+                    "instance exists" in full.lower()
+                    or "cannot instantiate" in short.lower()
+                    or "createfrom" in short.lower()
+                )
+                if already:
                     skip += 1
                     logs.append({"level": "INFO", "text": f"Skip {e['name']}: already instantiated"})
                 else:

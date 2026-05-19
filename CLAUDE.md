@@ -135,13 +135,12 @@ Program blocks/
 ├── Plant               GlobalDB — area structs typed by UDT
 ├── HMI                 GlobalDB — ack + manual_mode per device
 ├── 1 - Mapping/
-│   ├── FC_IO_Map       Tags ↔ Plant signals
-│   ├── FC_FB_Calls     FB instance calls (VAR_IN_OUT)
-│   ├── FC_HMI_Wiring   HMI → Plant CMD
+│   ├── IO_Map          Tags ↔ Plant signals
+│   ├── FB_Calls        FB instance calls (VAR_IN_OUT) + HMI wiring per device
 │   └── Instances/<Area>/
 │       └── DB_<Area>.<Device>.s7dcl
 └── 2 - Simulation/
-    ├── FC_Simulation   Sim FB calls
+    ├── Simulation      Sim FB calls
     └── Instances/<Area>/
         └── DB_<Area>.<Device>_SIM.s7dcl
 ```
@@ -174,8 +173,8 @@ Override syntax in IO list `Instance` column: `XV01:UDT_SS_Valve`.
 
 | UDT | Controlling FB | VAR_IN_OUT param | Sim FB |
 |-----|----------------|------------------|--------|
-| UDT_SS_Valve | SS_Butterfly_valve | XV | SS_valve_simulator |
-| UDT_DS_Valve | DS_Butterfly_valve | XV | DS_valve_simulator |
+| UDT_SS_Valve | SS_valve | XV | SS_valve_simulator |
+| UDT_DS_Valve | DS_valve | XV | DS_valve_simulator |
 | UDT_Pinch_Valve | Pinch_valve | XV | Pinch_valve_simulator |
 | UDT_Solenoid_valve | Solenoid_valve | XY | — |
 | UDT_Gate_Door | Gate_door | gate_door | Gate_door_sim |

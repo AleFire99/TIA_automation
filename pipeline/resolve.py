@@ -51,30 +51,16 @@ def load_manifest() -> dict:
     return json.loads(cfg.MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-def _parse_cmd_fields(udt_name: str) -> tuple[bool, bool]:
-    """Return (cmd_ack, cmd_manual_mode) by scanning the .udt source file."""
-    matches = list(cfg.UDT_SOURCES.rglob(f"{udt_name}.udt"))
-    if not matches:
-        return False, False
-    text = matches[0].read_text(encoding="utf-8")
-    cmd_block = re.search(r'CMD\s*:\s*Struct(.*?)END_STRUCT', text, re.DOTALL | re.IGNORECASE)
-    if not cmd_block:
-        return False, False
-    body = cmd_block.group(1)
-    return bool(re.search(r'\back\b', body)), bool(re.search(r'\bmanual_mode\b', body))
-
-
 def load_udts() -> dict[str, UdtInfo]:
     data = load_manifest()
     result = {}
     for name, info in data["udts"].items():
-        cmd_ack, cmd_manual_mode = _parse_cmd_fields(name)
         result[name] = UdtInfo(
             name=name,
             devices={k: v["type"] for k, v in info["devices"].items()},
             has_out=info["has_out"],
-            cmd_ack=cmd_ack,
-            cmd_manual_mode=cmd_manual_mode,
+            cmd_ack=info.get("cmd_ack", False),
+            cmd_manual_mode=info.get("cmd_manual_mode", False),
         )
     return result
 

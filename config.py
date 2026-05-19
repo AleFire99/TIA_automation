@@ -19,6 +19,7 @@ def _resolve_manifest() -> Path:
             p = Path(raw)
             if not p.is_absolute():
                 p = ROOT / p
+            p = p.resolve()
             if p.exists():
                 return p
     return ROOT / "dist" / "library_manifest.json"
@@ -26,10 +27,20 @@ def _resolve_manifest() -> Path:
 MANIFEST_PATH = _resolve_manifest()
 
 # ─── AleFire-Library ────────────────────────────────────────────────────────
-LIBRARY_PATH = Path(os.getenv(
-    "TIA_LIBRARY_PATH",
-    r"C:\Users\user015\Desktop\Projects\Libreria software\AleFire-Library\AleFire-Library.al20",
-))
+def _resolve_library() -> Path:
+    toml_path = ROOT / "config.toml"
+    if toml_path.exists():
+        with toml_path.open("rb") as f:
+            data = tomllib.load(f)
+        raw = data.get("knowledge", {}).get("library_path", "")
+        if raw:
+            p = Path(raw)
+            if not p.is_absolute():
+                p = ROOT / p
+            return p.resolve()
+    return Path(os.getenv("TIA_LIBRARY_PATH", ""))
+
+LIBRARY_PATH = _resolve_library()
 
 # ─── Target project (automation) ────────────────────────────────────────────
 TIA_PROJECT_PATH = Path(os.getenv("TIA_PROJECT_PATH", ""))
@@ -51,9 +62,9 @@ def _resolve_knowledge_sources() -> tuple[Path, Path]:
         if fb and udt:
             fb_p  = Path(fb)  if Path(fb).is_absolute()  else ROOT / fb
             udt_p = Path(udt) if Path(udt).is_absolute() else ROOT / udt
-            return fb_p, udt_p
+            return fb_p.resolve(), udt_p.resolve()
     # fallback: assume tia-knowledge is a sibling directory
-    knowledge = ROOT.parent / "tia-knowledge"
+    knowledge = (ROOT.parent / "tia-knowledge").resolve()
     return knowledge / "sources" / "FBs", knowledge / "sources" / "UDTs"
 
 FB_SOURCES, UDT_SOURCES = _resolve_knowledge_sources()

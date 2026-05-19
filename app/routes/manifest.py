@@ -24,3 +24,11 @@ def get_manifest():
 def get_udts():
     manifest = get_manifest()
     return manifest.get("udts", {})
+
+
+@router.get("/manifest/delta")
+def get_delta():
+    delta_path = cfg.MANIFEST_PATH.parent / "ingest_delta.json"
+    if not delta_path.exists():
+        raise HTTPException(404, "ingest_delta.json not found — run generate_docs.py first")
+    return json.loads(delta_path.read_text(encoding="utf-8"))

@@ -10,15 +10,14 @@ ORGANIZATION_BLOCK "Main"
     NETWORK
         REGION 1 - Mapping
             IF NOT "HMI".simulation_mode THEN
-                "FC_IO_Map"();
+                "IO_Map"();
             END_IF;
-            "FC_FB_Calls"();
-            "FC_HMI_Wiring"();
+            "FB_Calls"();
         END_REGION
 
         REGION 2 - Simulation
             IF "HMI".simulation_mode THEN
-                "FC_Simulation"();
+                "Simulation"();
             END_IF;
         END_REGION
 {% for region in extra_regions %}

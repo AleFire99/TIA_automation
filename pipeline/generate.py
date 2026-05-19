@@ -134,61 +134,36 @@ def _render_fc_fb_calls(
     top_udt_map: dict[tuple[str, str, str], str],
     cpu: str,
     ctrl_fbs: dict[str, FbInfo],
+    udts: dict[str, UdtInfo],
 ) -> str:
     env = _jinja_env()
-    area_lines: dict[str, list[str]] = {}
+    area_map: dict[str, list[dict]] = {}
+    root_devices: list[dict] = []
 
     for (c, area, dev), udt in sorted(top_udt_map.items()):
         if c != cpu:
             continue
         if udt not in ctrl_fbs:
-            print(f"  [WARN] No controlling FB for UDT '{udt}' ({dev}) — skipped in FC_FB_Calls")
+            print(f"  [WARN] No controlling FB for UDT '{udt}' ({dev}) — skipped in FB_Calls")
             continue
         fb = ctrl_fbs[udt]
         db_name = f"DB_{area}.{dev}" if area else f"DB_{dev}"
         plant = f'"Plant".{area}.{dev}' if area else f'"Plant".{dev}'
-        area_lines.setdefault(area, []).append(
-            f'"{db_name}"({fb.param_name} := {plant});'
-        )
-
-    regions = [
-        {"label": area or "No_Area", "lines": area_lines[area]}
-        for area in sorted(area_lines)
-    ]
-    return env.get_template("fc_fb_calls.j2").render(regions=regions)
-
-
-# ---------------------------------------------------------------------------
-# FC_HMI_Wiring
-# ---------------------------------------------------------------------------
-
-def _render_fc_hmi_wiring(
-    top_udt_map: dict[tuple[str, str, str], str],
-    cpu: str,
-    udts: dict[str, UdtInfo],
-) -> str:
-    env = _jinja_env()
-    area_lines: dict[str, list[str]] = {}
-
-    for (c, area, dev), udt in sorted(top_udt_map.items()):
-        if c != cpu:
-            continue
+        lines = [f'"{db_name}"({fb.param_name} := {plant});']
         udt_info = udts.get(udt)
-        if not udt_info or (not udt_info.cmd_ack and not udt_info.cmd_manual_mode):
-            continue
-        plant = f'"Plant".{area}.{dev}' if area else f'"Plant".{dev}'
-        lines = []
-        if udt_info.cmd_ack:
-            lines.append(f'{plant}.CMD.ack         := "HMI".ack;')
-        if udt_info.cmd_manual_mode:
-            lines.append(f'{plant}.CMD.manual_mode := "HMI".manual_mode;')
-        area_lines.setdefault(area, []).extend(lines)
+        if udt_info:
+            if udt_info.cmd_ack:
+                lines.append(f'{plant}.CMD.ack         := "HMI".ack;')
+            if udt_info.cmd_manual_mode:
+                lines.append(f'{plant}.CMD.manual_mode := "HMI".manual_mode;')
+        if area:
+            area_map.setdefault(area, []).append({"label": dev, "lines": lines})
+        else:
+            root_devices.append({"label": dev, "lines": lines})
 
-    regions = [
-        {"label": area or "No_Area", "lines": area_lines[area]}
-        for area in sorted(area_lines)
-    ]
-    return env.get_template("fc_hmi_wiring.j2").render(regions=regions)
+    areas = [{"label": a, "devices": area_map[a]} for a in sorted(area_map)]
+    return env.get_template("fc_fb_calls.j2").render(areas=areas, root_devices=root_devices)
+
 
 
 # ---------------------------------------------------------------------------
@@ -275,20 +250,15 @@ def stage_cpu(
     mapping = out_blocks / "1 - Mapping"
     mapping.mkdir(exist_ok=True)
 
-    (mapping / "FC_IO_Map.s7dcl").write_text(
+    (mapping / "IO_Map.s7dcl").write_text(
         _render_fc_io_map(rows, cpu, top_udt_map, udts), encoding="utf-8"
     )
-    print(f"  1 - Mapping/FC_IO_Map.s7dcl")
+    print(f"  1 - Mapping/IO_Map.s7dcl")
 
-    (mapping / "FC_FB_Calls.s7dcl").write_text(
-        _render_fc_fb_calls(top_udt_map, cpu, ctrl_fbs), encoding="utf-8"
+    (mapping / "FB_Calls.s7dcl").write_text(
+        _render_fc_fb_calls(top_udt_map, cpu, ctrl_fbs, udts), encoding="utf-8"
     )
-    print(f"  1 - Mapping/FC_FB_Calls.s7dcl")
-
-    (mapping / "FC_HMI_Wiring.s7dcl").write_text(
-        _render_fc_hmi_wiring(top_udt_map, cpu, udts), encoding="utf-8"
-    )
-    print(f"  1 - Mapping/FC_HMI_Wiring.s7dcl")
+    print(f"  1 - Mapping/FB_Calls.s7dcl")
 
     # 1 - Mapping/Instances/<Area>/<Device>.db
     for (c, area, dev), udt in sorted(top_udt_map.items()):
@@ -308,10 +278,10 @@ def stage_cpu(
     sim_dir = out_blocks / "2 - Simulation"
     sim_dir.mkdir(exist_ok=True)
 
-    (sim_dir / "FC_Simulation.s7dcl").write_text(
+    (sim_dir / "Simulation.s7dcl").write_text(
         _render_fc_simulation(top_udt_map, cpu, sim_fbs), encoding="utf-8"
     )
-    print(f"  2 - Simulation/FC_Simulation.s7dcl")
+    print(f"  2 - Simulation/Simulation.s7dcl")
 
     for (c, area, dev), udt in sorted(top_udt_map.items()):
         if c != cpu or udt not in sim_fbs:

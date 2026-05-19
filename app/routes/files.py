@@ -39,6 +39,7 @@ async def upload_xlsx(file: UploadFile):
         raise HTTPException(422, str(e))
 
     session.parsed_rows = rows
+    session.devices = _resolve_devices(rows)
     # Derive project name from filename
     if not session.config.project_name:
         session.config.project_name = dest.stem
@@ -62,6 +63,7 @@ async def upload_xlsx(file: UploadFile):
         "rows": row_dicts,
         "total": len(rows),
         "raw_signals": raw_count,
+        "devices": len(session.devices),
         "project_name": session.config.project_name,
     }
 

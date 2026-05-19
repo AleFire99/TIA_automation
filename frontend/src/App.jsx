@@ -29,7 +29,7 @@ const NAV = [
   { key: 'run',     label: 'Run',           icon: 'play',     step: 4 },
 ]
 
-function Sidebar({ screen, onNavigate, collapsed, onToggle }) {
+function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
   const { T, dark, setDark } = useTheme()
   const [hov, setHov] = useState(null)
 
@@ -112,14 +112,18 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle }) {
       <nav style={{ flex: 1, padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {NAV.map(item => {
           const active = screen === item.key
+          const locked = item.key !== 'import' && !xlsxLoaded
           return (
             <div key={item.key}
-              onMouseEnter={() => setHov(item.key)}
+              onMouseEnter={() => !locked && setHov(item.key)}
               onMouseLeave={() => setHov(null)}
-              onClick={() => onNavigate(item.key)}
+              onClick={() => !locked && onNavigate(item.key)}
+              title={locked ? 'Upload an IO list first' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
-                padding: '9px 14px', margin: '0 6px', borderRadius: 7, cursor: 'pointer',
+                padding: '9px 14px', margin: '0 6px', borderRadius: 7,
+                cursor: locked ? 'not-allowed' : 'pointer',
+                opacity: locked ? 0.4 : 1,
                 background: active ? S.activeBg : hov === item.key ? S.hoverBg : 'transparent',
                 transition: 'background 0.15s',
               }}
@@ -186,6 +190,7 @@ function Shell() {
         onNavigate={navigate}
         collapsed={collapsed}
         onToggle={() => setCollapsed(c => !c)}
+        xlsxLoaded={rows.length > 0}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
         {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onXlsxLoaded={setRows} /></div>}

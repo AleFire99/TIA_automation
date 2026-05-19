@@ -5,12 +5,29 @@
     S7_Optimized := "TRUE";
     S7_Version := "0.1"
 }
-FUNCTION "FC_FB_Calls" : Void
+FUNCTION "FB_Calls" : Void
     { S7_Language := "SCL" }
     NETWORK
-{% for region in regions %}
-        REGION {{ region.label }}
-{% for line in region.lines %}
+{% for area in areas %}
+        REGION {{ area.label }}
+{% for dev in area.devices %}
+            REGION {{ dev.label }}
+{% for line in dev.lines %}
+                {{ line }}
+{% endfor %}
+            END_REGION
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+        END_REGION
+{% if not loop.last or root_devices %}
+
+{% endif %}
+{% endfor %}
+{% for dev in root_devices %}
+        REGION {{ dev.label }}
+{% for line in dev.lines %}
             {{ line }}
 {% endfor %}
         END_REGION
@@ -18,7 +35,7 @@ FUNCTION "FC_FB_Calls" : Void
 
 {% endif %}
 {% endfor %}
-{% if not regions %}
+{% if not areas and not root_devices %}
         // no mapped devices
 {% endif %}
     END_NETWORK
