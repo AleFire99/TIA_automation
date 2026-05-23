@@ -1,12 +1,14 @@
 """Tests for tools/io_list_gen.py."""
 
+import csv
+import io
 import json
 from pathlib import Path
 
 import openpyxl
 import pytest
 
-from tools.io_list_gen import generate_io_list
+from tools.io_list_gen import generate_io_list, generate_io_list_csv
 
 FIXTURE = Path(__file__).parent / "fixtures" / "plant_example.json"
 
@@ -112,3 +114,52 @@ def test_assignments_fills_cpu_column(tmp_path):
     wb.close()
     assert all(v == "ET 200SP" for v in xv01_cpus)
     assert len(xv01_cpus) == 3
+
+
+def test_device_ordering_respected(tmp_path):
+    """device_order controls row sequence — XV02 before XV01 in JB output."""
+    out = tmp_path / "ordered.xlsx"
+    assignments = {
+        "TR01.XV01": {"cpu": "ET 200SP", "jb": "JB01"},
+        "TR01.XV02": {"cpu": "ET 200SP", "jb": "JB01"},
+    }
+    device_order = {"ET 200SP": {"JB01": ["TR01.XV02", "TR01.XV01"]}}
+    generate_io_list(FIXTURE, out, assignments=assignments, device_order=device_order)
+    wb = openpyxl.load_workbook(out, read_only=True)
+    ws = wb["PLC_TAGS"]
+    headers = [cell.value for cell in next(ws.iter_rows(max_row=1, values_only=False))]
+    inst_col = headers.index("Instance")
+    instances = [row[inst_col] for row in ws.iter_rows(min_row=2, values_only=True) if row[inst_col]]
+    wb.close()
+    first_xv02 = next(i for i, v in enumerate(instances) if v == "XV02")
+    first_xv01 = next(i for i, v in enumerate(instances) if v == "XV01")
+    assert first_xv02 < first_xv01
+
+
+def test_spare_rows_appended(tmp_path):
+    """Spare rows with Comment='SPARE' appended after JB devices."""
+    out = tmp_path / "spares.xlsx"
+    assignments = {"TR01.XV01": {"cpu": "ET 200SP", "jb": "JB01"}}
+    device_order = {"ET 200SP": {"JB01": ["TR01.XV01"]}}
+    spares = {"ET 200SP": {"JB01": 2}}
+    n = generate_io_list(FIXTURE, out, assignments=assignments, device_order=device_order, spares=spares)
+    wb = openpyxl.load_workbook(out, read_only=True)
+    ws = wb["PLC_TAGS"]
+    headers = [cell.value for cell in next(ws.iter_rows(max_row=1, values_only=False))]
+    comment_col = headers.index("Comment")
+    comments = [row[comment_col] for row in ws.iter_rows(min_row=2, values_only=True)]
+    wb.close()
+    assert comments.count("SPARE") == 2
+    assert n == 13  # 11 signals + 2 spares
+
+
+def test_csv_output():
+    """CSV output has correct headers, correct row count, no JB column without assignments."""
+    csv_str = generate_io_list_csv(FIXTURE)
+    reader = csv.DictReader(io.StringIO(csv_str))
+    rows = list(reader)
+    assert "CPU" in reader.fieldnames
+    assert "Tag_Name" in reader.fieldnames
+    assert "Address" in reader.fieldnames
+    assert "JB" not in reader.fieldnames
+    assert len(rows) == 11
