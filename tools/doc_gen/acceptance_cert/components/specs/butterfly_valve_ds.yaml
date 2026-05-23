@@ -1,0 +1,78 @@
+component_id: butterfly_valve_ds
+title_en: "Butterfly Valve DS {instance_id}"
+title_it: "Valvola a farfalla DS {instance_id}"
+params:
+  - name: instance_id
+    default: "XV1"
+    description: Instance label, e.g. XV1, XV2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .SB1
+  - name: zsl
+    default: "ZSL01"
+    description: Tag identifier for closed position switch, e.g. ZSL01, ZSL02
+  - name: zsh
+    default: "ZSH01"
+    description: Tag identifier for open position switch, e.g. ZSH01, ZSH02
+  - name: solenoid_open
+    default: "XYA01"
+    description: Tag identifier for open solenoid valve, e.g. XY02A, XY03A
+  - name: solenoid_close
+    default: "XYB01"
+    description: Tag identifier for close solenoid valve, e.g. XY02B, XY03B
+  - name: actuator_timeout
+    default: "2.0"
+    description: Max time for actuator to reach open/close position before alarm
+    unit: sec
+  - name: maintenance_threshold
+    default: "10000"
+    description: Movement cycle count threshold — warning raised when reached
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: L'installazione di tutti i componenti meccanici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: L'installazione di tutti i componenti elettrici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all pneumatic parts has been done correctly
+      text_it: L'installazione di tutti i componenti pneumatici risulta effettuata correttamente
+    - type: check
+      text_en: "{zsl}{tag_prefix} — Closed position limit switch operates correctly"
+      text_it: "{zsl}{tag_prefix} — Fine corsa posizione chiusa funziona correttamente"
+      tag: "{zsl}{tag_prefix}"
+    - type: check
+      text_en: "{zsh}{tag_prefix} — Open position limit switch operates correctly"
+      text_it: "{zsh}{tag_prefix} — Fine corsa posizione aperta funziona correttamente"
+      tag: "{zsh}{tag_prefix}"
+    - type: check
+      text_en: "{solenoid_open}{tag_prefix} — Open solenoid valve operates correctly"
+      text_it: "{solenoid_open}{tag_prefix} — Elettrovalvola di apertura funziona correttamente"
+      tag: "{solenoid_open}{tag_prefix}"
+    - type: check
+      text_en: "{solenoid_close}{tag_prefix} — Close solenoid valve operates correctly"
+      text_it: "{solenoid_close}{tag_prefix} — Elettrovalvola di chiusura funziona correttamente"
+      tag: "{solenoid_close}{tag_prefix}"
+
+presetting:
+  rows: []
+
+software:
+  rows:
+    - type: setting
+      text_en: "Actuator timeout — alarm if valve does not reach target position"
+      text_it: "Timeout attuatore — allarme se la valvola non raggiunge la posizione richiesta"
+      preset_value: "{actuator_timeout}"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: "Maintenance threshold — warning when movement counter reaches this value"
+      text_it: "Soglia manutenzione — avviso quando il contatore movimenti raggiunge questo valore"
+      preset_value: "{maintenance_threshold}"
+      preset_unit: cycles
+      onfield_unit: cycles
+
+performance:
+  rows: []

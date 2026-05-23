@@ -1,0 +1,69 @@
+component_id: truck_loading
+title_en: "Truck Loading System {instance_id}"
+title_it: ""
+params:
+  - name: instance_id
+    default: "TLS1"
+    description: Instance label, e.g. TLS1
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .TLS1
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Proximity switch
+      text_it: ""
+      tag: "HTJ01 CG501{tag_prefix}"
+    - type: subsection
+      title_en: Truck loading system
+      title_it: ""
+    - type: check
+      text_en: Limit switch installed and controlled
+      text_it: ""
+      tag: "ZSL02.S1{tag_prefix}"
+    - type: check
+      text_en: High high level switch installed and controlled
+      text_it: ""
+      tag: "LSHH01.S1{tag_prefix}"
+    - type: check
+      text_en: High level switch installed and controlled
+      text_it: ""
+      tag: "LSH01.S1{tag_prefix}"
+    - type: check
+      text_en: Low level switch installed and controlled
+      text_it: ""
+      tag: "LSL01.S1{tag_prefix}"
+    - type: check
+      text_en: Level transmitter installed and controlled
+      text_it: ""
+      tag: "LT01.S1{tag_prefix}"
+
+presetting:
+  rows:
+    - type: setting
+      text_en: Pressure regulator
+      text_it: ""
+      tag: "HTJ01 CP502{tag_prefix}"
+      preset_value: "4.0"
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Pressure switch
+      text_it: ""
+      tag: "HTJ01 CP505{tag_prefix}"
+      preset_value: "3.0"
+      preset_unit: bar
+      onfield_unit: bar
+
+software:
+  rows: []
+
+performance:
+  rows: []

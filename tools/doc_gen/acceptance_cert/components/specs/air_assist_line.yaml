@@ -1,0 +1,48 @@
+component_id: air_assist_line
+title_en: "Air Assist Line {instance_id}"
+title_it: "Linea air assist {instance_id}"
+params:
+  - name: instance_id
+    default: "TL1"
+    description: Instance label, e.g. TL1, TL2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .P01
+  - name: solenoid
+    default: "XY01"
+    description: Tag identifier for line enable solenoid
+  - name: pic
+    default: "PIC01"
+    description: Tag identifier for air assist pressure regulator
+  - name: pic_unit
+    default: "bar"
+    description: "Pressure unit for PIC regulator — bar (pressure regulator) or turns (needle valve)"
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: L'installazione di tutti i componenti meccanici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all pneumatic parts has been done correctly
+      text_it: L'installazione di tutti i componenti pneumatici risulta effettuata correttamente
+    - type: check
+      text_en: "{solenoid}{tag_prefix} — Line enable solenoid valve operates correctly"
+      text_it: "{solenoid}{tag_prefix} — Elettrovalvola di abilitazione linea funziona correttamente"
+      tag: "{solenoid}{tag_prefix}"
+
+presetting:
+  rows:
+    - type: setting
+      text_en: "{pic}{tag_prefix} — Air assist pressure regulator setpoint"
+      text_it: "{pic}{tag_prefix} — Setpoint regolatore pressione air assist"
+      tag: "{pic}{tag_prefix}"
+      preset_value: ""
+      preset_unit: "{pic_unit}"
+      onfield_unit: "{pic_unit}"
+
+software:
+  rows: []
+
+performance:
+  rows: []

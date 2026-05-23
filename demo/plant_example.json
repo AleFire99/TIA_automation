@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.1.0",
+  "project": {
+    "name": "Demo_Project",
+    "description": "Powder handling and pneumatic conveying — demo plant",
+    "revision": "Rev A",
+    "customer": "Demo Customer",
+    "areas": [
+      {
+        "name": "TR01",
+        "description": "Transfer Line 01 — Feed Zone",
+        "devices": [
+          {
+            "tag": "XV01",
+            "description": "Feed inlet SS butterfly valve",
+            "udt": "UDT_SS_Valve",
+            "signals": [
+              {"tag_name": "TR01.XV01.ZSL", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSL", "device_n": "01", "comment": "TR01 XV01 limit switch closed"},
+              {"tag_name": "TR01.XV01.ZSH", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSH", "device_n": "01", "comment": "TR01 XV01 limit switch open"},
+              {"tag_name": "TR01.XV01.XY",  "io_type": "DO", "data_type": "BOOL", "device_type": "XY",  "device_n": "01", "comment": "TR01 XV01 solenoid command"}
+            ],
+            "child_devices": []
+          },
+          {
+            "tag": "XV02",
+            "description": "Feed outlet DS butterfly valve",
+            "udt": "UDT_DS_Valve",
+            "signals": [
+              {"tag_name": "TR01.XV02.ZSL", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSL",  "device_n": "01", "comment": "TR01 XV02 limit switch closed"},
+              {"tag_name": "TR01.XV02.ZSH", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSH",  "device_n": "01", "comment": "TR01 XV02 limit switch open"},
+              {"tag_name": "TR01.XV02.XYA", "io_type": "DO", "data_type": "BOOL", "device_type": "XYA",  "device_n": "01", "comment": "TR01 XV02 solenoid A command"},
+              {"tag_name": "TR01.XV02.XYB", "io_type": "DO", "data_type": "BOOL", "device_type": "XYB",  "device_n": "01", "comment": "TR01 XV02 solenoid B command"}
+            ],
+            "child_devices": []
+          }
+        ]
+      },
+      {
+        "name": "TR02",
+        "description": "Transfer Line 02 — Discharge Zone",
+        "devices": [
+          {
+            "tag": "WT01",
+            "description": "Batch load cells",
+            "udt": "UDT_Load_cells",
+            "signals": [
+              {"tag_name": "TR02.WT01.WT", "io_type": "AI", "data_type": "INT", "device_type": "WT", "device_n": "01", "comment": "TR02 WT01 weight measurement"}
+            ],
+            "child_devices": []
+          },
+          {
+            "tag": "VC01",
+            "description": "Nol-Vac vacuum conveyor",
+            "udt": "UDT_Nolvac",
+            "signals": [
+              {"tag_name": "TR02.VC01.XY02", "io_type": "DO", "data_type": "BOOL", "device_type": "XY02", "device_n": "01", "comment": "VC01 vacuum solenoid 1"},
+              {"tag_name": "TR02.VC01.XY03", "io_type": "DO", "data_type": "BOOL", "device_type": "XY03", "device_n": "01", "comment": "VC01 vacuum solenoid 2"}
+            ],
+            "child_devices": [
+              {
+                "tag": "XV01",
+                "description": "Nol-Vac inlet valve",
+                "udt": "UDT_SS_Valve",
+                "signals": [
+                  {"tag_name": "TR02.VC01.XV01.ZSL", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSL", "device_n": "01", "comment": "VC01 XV01 limit switch closed"},
+                  {"tag_name": "TR02.VC01.XV01.ZSH", "io_type": "DI", "data_type": "BOOL", "device_type": "ZSH", "device_n": "01", "comment": "VC01 XV01 limit switch open"},
+                  {"tag_name": "TR02.VC01.XV01.XY",  "io_type": "DO", "data_type": "BOOL", "device_type": "XY",  "device_n": "01", "comment": "VC01 XV01 solenoid command"}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "FLT01",
+        "description": "Filter Station 01",
+        "devices": [
+          {
+            "tag": "FI01",
+            "description": "Bag filter 1-sleeve",
+            "udt": "UDT_Filter_1_sleeve",
+            "signals": [
+              {"tag_name": "FLT01.FI01.XY", "io_type": "DO", "data_type": "BOOL", "device_type": "XY", "device_n": "01", "comment": "FI01 cleaning solenoid"},
+              {"tag_name": "FLT01.FI01.DP", "io_type": "AI", "data_type": "INT",  "device_type": "DP", "device_n": "01", "comment": "FI01 differential pressure"}
+            ],
+            "child_devices": []
+          },
+          {
+            "tag": "DV01",
+            "description": "Pinch diverter valve",
+            "udt": "UDT_Pinch_diverter",
+            "signals": [
+              {"tag_name": "FLT01.DV01.XVA", "io_type": "DO", "data_type": "BOOL", "device_type": "XVA", "device_n": "01", "comment": "DV01 solenoid A"},
+              {"tag_name": "FLT01.DV01.XVB", "io_type": "DO", "data_type": "BOOL", "device_type": "XVB", "device_n": "01", "comment": "DV01 solenoid B"}
+            ],
+            "child_devices": []
+          }
+        ]
+      }
+    ]
+  },
+  "source": {
+    "tool": "plant3d-sql-extractor",
+    "tool_version": "1.0.0",
+    "exported_at": "2026-05-23T10:00:00Z",
+    "plant3d_project": "Demo_Project_PID",
+    "notes": "Demo fixture — exercises SS_Valve, DS_Valve, Load_cells, Nolvac, Filter_1_sleeve, Pinch_diverter"
+  }
+}

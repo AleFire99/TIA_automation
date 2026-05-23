@@ -78,28 +78,49 @@ function IoCount({ value, color }) {
   return <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fontWeight: 700, color }}>{value}</span>
 }
 
-export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
+export default function Screen2Import({ onNavigate, onXlsxLoaded, onPlantLoaded }) {
   const { T } = useTheme()
+  const [plantData, setPlantData]   = useState(null)
   const [xlsxData, setXlsxData]     = useState(null)
   const [amlData,  setAmlData]      = useState(null)
-  const [xlsxLoading, setXlsxLoading] = useState(false)
-  const [amlLoading,  setAmlLoading]  = useState(false)
+  const [plantLoading, setPlantLoading] = useState(false)
+  const [xlsxLoading, setXlsxLoading]  = useState(false)
+  const [amlLoading,  setAmlLoading]   = useState(false)
   const [error, setError]           = useState(null)
-  const [draggingXlsx, setDraggingXlsx] = useState(false)
-  const [draggingAml,  setDraggingAml]  = useState(false)
-  const [activeTab, setActiveTab]   = useState('io_list')
-  const xlsxRef = useRef(null)
-  const amlRef  = useRef(null)
+  const [draggingPlant, setDraggingPlant] = useState(false)
+  const [draggingXlsx, setDraggingXlsx]   = useState(false)
+  const [draggingAml,  setDraggingAml]    = useState(false)
+  const [activeTab, setActiveTab]   = useState('plant')
+  const plantRef = useRef(null)
+  const xlsxRef  = useRef(null)
+  const amlRef   = useRef(null)
 
-  const bothLoaded = !!xlsxData && !!amlData
+  // plant.json mode: primary path. xlsx mode: legacy fallback.
+  const plantMode  = !!plantData
+  const xlsxMode   = !!xlsxData && !plantData
+  const bothLoaded = !!xlsxData && !!amlData && !plantData
+  const canContinue = plantMode || bothLoaded
 
-  // CPU name consistency
+  // CPU name consistency (xlsx mode only)
   const xlsxCpus = xlsxData
     ? [...new Set(xlsxData.rows.map(r => r.cpu).filter(Boolean))]
     : []
   const amlStationNames = (amlData?.stations || []).map(s => s.name)
-  const unknownCpus   = bothLoaded ? xlsxCpus.filter(c => !amlStationNames.some(n => n.toLowerCase() === c.toLowerCase())) : []
+  const unknownCpus    = bothLoaded ? xlsxCpus.filter(c => !amlStationNames.some(n => n.toLowerCase() === c.toLowerCase())) : []
   const unusedStations = bothLoaded ? amlStationNames.filter(n => !xlsxCpus.some(c => c.toLowerCase() === n.toLowerCase())) : []
+
+  const handlePlant = async (file) => {
+    if (!file) return
+    setPlantLoading(true); setError(null)
+    try {
+      const data = await upload('/plant', file)
+      setPlantData(data)
+      onPlantLoaded(true)
+      setActiveTab('plant')
+    } catch (e) {
+      setError('Failed to parse plant.json: ' + e.message)
+    } finally { setPlantLoading(false) }
+  }
 
   const handleXlsx = async (file) => {
     if (!file) return
@@ -127,9 +148,10 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
   }
 
   const handleReset = async () => {
+    try { await del('/plant') } catch {}
     try { await del('/upload') } catch {}
-    setXlsxData(null); setAmlData(null); setError(null)
-    onXlsxLoaded([])
+    setPlantData(null); setXlsxData(null); setAmlData(null); setError(null)
+    onXlsxLoaded([]); onPlantLoaded(false)
   }
 
   return (
@@ -137,20 +159,29 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
                   gap: 24, height: '100%', boxSizing: 'border-box' }}>
       <div>
         <div style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
-          Import Source Files
+          Upload Source Files
         </div>
         <div style={{ fontSize: 13, color: T.textSecondary }}>
-          Load both the Excel IO list and the AML hardware configuration before continuing.
+          Upload a <strong>plant.json</strong> (primary) — or fall back to Excel IO list + AML hardware config.
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: 16 }}>
-        <input ref={xlsxRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }}
+        <input ref={plantRef} type="file" accept=".json" style={{ display: 'none' }}
+               onChange={e => { handlePlant(e.target.files[0]); e.target.value = '' }} />
+        <input ref={xlsxRef}  type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }}
                onChange={e => { handleXlsx(e.target.files[0]); e.target.value = '' }} />
-        <input ref={amlRef}  type="file" accept=".aml"       style={{ display: 'none' }}
-               onChange={e => { handleAml(e.target.files[0]);  e.target.value = '' }} />
+        <input ref={amlRef}   type="file" accept=".aml" style={{ display: 'none' }}
+               onChange={e => { handleAml(e.target.files[0]); e.target.value = '' }} />
 
-        <DropZone label="IO list — Excel / CSV" hint="Excel: sheet PLC_TAGS required · CSV: same columns as headers" accept=".xlsx,.csv" icon="table"
+        <DropZone label="Plant model — plant.json" hint="Structured export from Plant 3D via SQL extractor" accept=".json" icon="globe"
+          loaded={!!plantData} loading={plantLoading} dragging={draggingPlant}
+          filename={plantData ? `${plantData.project_name}.json` : null}
+          onDragOver={() => setDraggingPlant(true)} onDragLeave={() => setDraggingPlant(false)}
+          onDrop={handlePlant}
+          onClick={() => plantRef.current?.click()} />
+
+        <DropZone label="IO list — Excel / CSV (legacy)" hint="Excel: sheet PLC_TAGS required · CSV: same columns" accept=".xlsx,.csv" icon="table"
           loaded={!!xlsxData} loading={xlsxLoading} dragging={draggingXlsx}
           filename={xlsxData?.filename}
           onDragOver={() => setDraggingXlsx(true)} onDragLeave={() => setDraggingXlsx(false)}
@@ -173,12 +204,14 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
         </div>
       )}
 
-      {!bothLoaded && !error && (
+      {!canContinue && !error && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: T.textMuted }}>
+          <span style={{ color: plantData ? T.green : T.textMuted }}>● plant.json</span>
+          <span style={{ color: T.textMuted, opacity: 0.4 }}>or</span>
           <span style={{ color: xlsxData ? T.green : T.textMuted }}>● IO list</span>
-          <span>·</span>
+          <span>+</span>
           <span style={{ color: amlData ? T.green : T.textMuted }}>● AML config</span>
-          <span>— both files required to continue</span>
+          <span>— plant.json or both legacy files required to continue</span>
         </div>
       )}
 
@@ -228,10 +261,11 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
       )}
 
       {/* Panels — each appears as soon as its file is loaded */}
-      {(xlsxData || amlData) && (() => {
+      {(plantData || xlsxData || amlData) && (() => {
         const tabs = [
-          xlsxData && ['io_list', 'table', `IO List (${xlsxData.total})`],
-          amlData  && ['hardware', 'cpu',   `Hardware Config (${(amlData.stations || []).length} station${(amlData.stations || []).length !== 1 ? 's' : ''})`],
+          plantData && ['plant', 'globe', `Plant Model — ${plantData.project_name}`],
+          xlsxData  && ['io_list', 'table', `IO List (${xlsxData.total})`],
+          amlData   && ['hardware', 'cpu',   `Hardware Config (${(amlData.stations || []).length} station${(amlData.stations || []).length !== 1 ? 's' : ''})`],
         ].filter(Boolean)
         const safeTab = tabs.find(([id]) => id === activeTab) ? activeTab : tabs[0]?.[0]
 
@@ -255,6 +289,56 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
             </div>
 
             <Card style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              {safeTab === 'plant' && plantData && (
+                <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                    {[
+                      { label: 'Project', value: plantData.project_name },
+                      { label: 'Areas', value: plantData.area_count },
+                      { label: 'Devices', value: plantData.device_count },
+                      { label: 'Signals', value: plantData.signal_count },
+                      { label: 'Resolved', value: (plantData.devices || []).filter(d => d.status === 'Resolved').length },
+                      { label: 'Unresolved', value: (plantData.devices || []).filter(d => d.status !== 'Resolved').length },
+                    ].map(({ label, value }) => (
+                      <div key={label} style={{ padding: '12px 16px', background: T.base, borderRadius: 8,
+                                                border: `1px solid ${T.border}` }}>
+                        <div style={{ fontSize: 10, fontWeight: 600, color: T.textMuted,
+                                      textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+                          {label}
+                        </div>
+                        <div style={{ fontSize: 20, fontWeight: 700, color: T.textPrimary,
+                                      fontFamily: "'JetBrains Mono',monospace" }}>
+                          {value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {(plantData.devices || []).length > 0 && (
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr>
+                          <Th>Path</Th><Th>UDT</Th><Th>#&nbsp;Signals</Th><Th>Status</Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {plantData.devices.map((d, i) => (
+                          <tr key={i}>
+                            <Td mono>{d.path}</Td>
+                            <Td mono muted>{d.udt || '—'}</Td>
+                            <Td mono>{d.sigs}</Td>
+                            <Td>
+                              <span style={{ fontSize: 11, fontWeight: 700,
+                                             color: d.status === 'Resolved' ? T.green : T.red }}>
+                                {d.status}
+                              </span>
+                            </Td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              )}
               {safeTab === 'io_list' && xlsxData && (
                 <div style={{ overflowX: 'auto', overflowY: 'auto', flex: 1 }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800 }}>
@@ -391,17 +475,21 @@ export default function Screen2Import({ onNavigate, onXlsxLoaded }) {
               <div style={{ padding: '10px 16px', borderTop: `1px solid ${T.border}`,
                             display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 12, color: T.textMuted }}>
-                  {safeTab === 'io_list' && xlsxData
+                  {safeTab === 'plant' && plantData
+                    ? `${plantData.device_count} devices · ${plantData.signal_count} signals`
+                    : safeTab === 'io_list' && xlsxData
                     ? `Showing ${xlsxData.total} rows`
                     : safeTab === 'hardware' && amlData
                     ? `${(amlData.stations || []).length} station${(amlData.stations || []).length !== 1 ? 's' : ''} · ${(amlData.stations || []).reduce((s, st) => s + st.modules.length, 0)} modules`
                     : ''}
                 </span>
-                {bothLoaded
+                {canContinue
                   ? <Btn onClick={() => onNavigate('resolve')}>
                       Continue <Icon name="chevronRight" size={13} color="currentColor" />
                     </Btn>
-                  : <span style={{ fontSize: 12, color: T.textMuted }}>Load both files to continue</span>
+                  : <span style={{ fontSize: 12, color: T.textMuted }}>
+                      {plantData ? 'Loading…' : 'Load plant.json or both legacy files to continue'}
+                    </span>
                 }
               </div>
             </Card>

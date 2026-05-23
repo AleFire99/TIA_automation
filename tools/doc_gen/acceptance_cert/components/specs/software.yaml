@@ -1,0 +1,32 @@
+component_id: software
+title_en: Software Verification
+title_it: "Verifica Software"
+params:
+  - name: instance_id
+    default: "SW"
+  - name: tag_prefix
+    default: ""
+
+hardware:
+  rows:
+    - type: check
+      text_en: Test of manual commands with feedback
+      text_it: ""
+    - type: check
+      text_en: Test of automatic start sequence
+      text_it: ""
+    - type: check
+      text_en: Test of automatic stop sequence
+      text_it: ""
+    - type: check
+      text_en: Test of alarms and interlocks
+      text_it: ""
+
+presetting:
+  rows: []
+
+software:
+  rows: []
+
+performance:
+  rows: []

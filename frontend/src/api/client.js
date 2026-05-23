@@ -66,4 +66,28 @@ const browseFolder = (title = 'Select folder') =>
 const browseFile = (title = 'Select file', filter = 'All files|*.*') =>
   get(`/dialog/browse-file?title=${encodeURIComponent(title)}&filter=${encodeURIComponent(filter)}`).then(r => r.path || '')
 
-export { get, post, patch, del, upload, streamPipeline, browseFolder, browseFile }
+/** Trigger a file download from an API endpoint (POST or GET). */
+const downloadFile = async (path, method = 'POST', body = undefined) => {
+  const opts = { method }
+  if (body !== undefined) {
+    opts.headers = { 'Content-Type': 'application/json' }
+    opts.body = JSON.stringify(body)
+  }
+  const r = await fetch(`${BASE}${path}`, opts)
+  if (!r.ok) {
+    const text = await r.text()
+    let msg = r.statusText
+    try { msg = JSON.parse(text).detail || msg } catch {}
+    throw new Error(msg)
+  }
+  const blob = await r.blob()
+  const cd = r.headers.get('content-disposition') || ''
+  const match = cd.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+  const filename = match ? match[1].replace(/['"]/g, '') : 'download'
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = filename; a.click()
+  URL.revokeObjectURL(url)
+}
+
+export { get, post, patch, del, upload, streamPipeline, browseFolder, browseFile, downloadFile }

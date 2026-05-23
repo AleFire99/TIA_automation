@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plant-v1.1.0",
+  "title": "PlantModel",
+  "description": "Structured plant export from Autodesk Plant 3D via SQL. Primary input to tia-automation pipeline. v1.1.0: cpus hierarchy removed; address and tag_table removed from Signal (both live in the IO list, not the P&ID).",
+  "type": "object",
+  "required": ["schema_version", "source", "project"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Semantic version of this schema. Bump minor on additive changes, major on breaking changes.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance of this file — identifies the extraction run.",
+      "required": ["tool", "tool_version", "exported_at"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": { "type": "string" },
+        "tool_version": { "type": "string" },
+        "exported_at": { "type": "string", "format": "date-time" },
+        "plant3d_project": { "type": ["string", "null"] },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "areas"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Project name. Used as TIA Portal project name and generated/ subfolder. No spaces.",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_\\-]+$"
+        },
+        "description": { "type": ["string", "null"] },
+        "revision": {
+          "type": ["string", "null"],
+          "description": "P&ID revision identifier (e.g. 'Rev B')."
+        },
+        "customer": { "type": ["string", "null"] },
+        "areas": {
+          "type": "array",
+          "description": "Process areas. CPU assignment is decided in the IO list, not here.",
+          "items": { "$ref": "#/$defs/Area" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Area": {
+      "type": "object",
+      "required": ["name", "devices"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Area identifier. Maps to Row.area. Empty string = root level (no area grouping)."
+        },
+        "description": { "type": ["string", "null"] },
+        "devices": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Device" }
+        }
+      }
+    },
+    "Device": {
+      "type": "object",
+      "required": ["tag", "signals"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "type": "string",
+          "description": "Device tag. No dots. Maps to first segment of Row.instance.",
+          "pattern": "^[A-Za-z0-9_]+$",
+          "minLength": 1
+        },
+        "description": { "type": ["string", "null"] },
+        "udt": {
+          "type": ["string", "null"],
+          "description": "UDT name from manifest. Null = auto-detect via frozenset signature in resolve.py.",
+          "pattern": "^UDT_[A-Za-z0-9_]+$"
+        },
+        "signals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Signal" }
+        },
+        "child_devices": {
+          "type": "array",
+          "description": "Sub-devices nested within this device (one level max). Instance path = parent.tag + '.' + child.tag.",
+          "default": [],
+          "items": { "$ref": "#/$defs/ChildDevice" }
+        }
+      }
+    },
+    "ChildDevice": {
+      "type": "object",
+      "description": "Sub-device embedded within a parent device. One nesting level only.",
+      "required": ["tag", "signals"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$",
+          "minLength": 1
+        },
+        "description": { "type": ["string", "null"] },
+        "udt": {
+          "type": ["string", "null"],
+          "pattern": "^UDT_[A-Za-z0-9_]+$"
+        },
+        "signals": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Signal" }
+        }
+      }
+    },
+    "Signal": {
+      "type": "object",
+      "description": "A single physical IO signal from the P&ID. CPU assignment, tag table, and hardware address are filled in the IO list phase, not here.",
+      "required": ["tag_name", "io_type", "data_type", "device_type", "device_n"],
+      "additionalProperties": false,
+      "properties": {
+        "tag_name": {
+          "type": "string",
+          "description": "ISA-5.1 signal tag. Maps to Row.tag_name.",
+          "minLength": 1
+        },
+        "io_type": {
+          "type": "string",
+          "description": "IO direction. Maps to Row.io_type.",
+          "enum": ["DI", "DO", "AI", "AO"]
+        },
+        "data_type": {
+          "type": "string",
+          "description": "PLC data type. Maps to Row.data_type.",
+          "enum": ["BOOL", "INT", "DINT", "REAL", "WORD"]
+        },
+        "device_type": {
+          "type": "string",
+          "description": "ISA-5.1 instrument type code (ZSL, ZSH, XY, PSL, WT, ...). Maps to Row.device_type.",
+          "minLength": 1
+        },
+        "device_n": {
+          "type": "string",
+          "description": "Instrument number/suffix (01, 01A, 01B, ...). Maps to Row.device_n. May be empty string."
+        },
+        "comment": {
+          "type": ["string", "null"],
+          "description": "Human-readable signal description. Maps to Row.comment."
+        }
+      }
+    }
+  }
+}

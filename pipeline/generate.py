@@ -333,6 +333,37 @@ def generate_all(
     ]
 
 
+def generate_from_plant(plant: dict, out_dir: Path, cpu_name: str = "PLC_1") -> list[str]:
+    """
+    Generate all TIA Portal source files from a plant.json dict.
+
+    plant.json carries no CPU assignment (that lives in the IO list).
+    Assigns all signals to cpu_name as a placeholder. For real per-CPU
+    distribution, complete the IO list first, then use the xlsx pipeline.
+
+    Args:
+        plant:    Parsed plant.json dict (already validated)
+        out_dir:  Output directory (same semantics as generate_all out_dir)
+        cpu_name: Placeholder CPU name for all signals (default "PLC_1")
+
+    Returns:
+        List of generated file paths relative to out_dir.
+    """
+    from dataclasses import replace
+    from pipeline.plant_model import plant_model_to_rows
+    from pipeline.resolve import load_udts, load_fbs, build_sig_lookup, detect_device_udts
+
+    rows_raw = plant_model_to_rows(plant)
+    # Assign placeholder CPU — plant.json has no CPU info (lives in IO list)
+    rows = [replace(r, cpu=cpu_name) for r in rows_raw]
+
+    udts = load_udts()
+    ctrl_fbs, sim_fbs = load_fbs()
+    sig_lookup = build_sig_lookup(udts)
+    top_udt_map = detect_device_udts(rows, udts, sig_lookup)
+    return generate_all(rows, top_udt_map, udts, ctrl_fbs, sim_fbs, out_dir)
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------

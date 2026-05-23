@@ -1,0 +1,54 @@
+component_id: load_cells
+title_en: "Load Cells {instance_id}"
+title_it: "Celle di carico {instance_id}"
+params:
+  - name: instance_id
+    default: "LC1"
+    description: Instance label, e.g. LC.SB1
+  - name: tag_prefix
+    default: ""
+  - name: cell_count
+    default: "4"
+    description: Number of load cells installed
+
+hardware:
+  rows:
+    - type: check
+      text_en: "All {cell_count} load cells installed and mechanically secured correctly"
+      text_it: "Tutte le {cell_count} celle di carico installate e fissate meccanicamente correttamente"
+    - type: check
+      text_en: Junction box (CGS) installed and all load cell cables wired correctly
+      text_it: Scatola di giunzione (CGS) installata e tutti i cavi celle di carico collegati correttamente
+    - type: check
+      text_en: Weight transmitter (DAT 1400) installed and powered correctly
+      text_it: Trasmettitore di peso (DAT 1400) installato e alimentato correttamente
+    - type: check
+      text_en: Weight readout displayed on HMI — zero reading verified with empty structure
+      text_it: Lettura peso visualizzata su HMI — lettura zero verificata a struttura vuota
+
+presetting:
+  rows: []
+
+software:
+  rows:
+    - type: setting
+      text_en: "Minimum batch weight allowed for each injection of material"
+      text_it: "Peso minimo del lotto consentito per ogni iniezione di materiale"
+      preset_value: ""
+      preset_unit: kg
+      onfield_unit: kg
+    - type: setting
+      text_en: "Maximum batch weight allowed for each injection of material"
+      text_it: "Peso massimo del lotto consentito per ogni iniezione di materiale"
+      preset_value: ""
+      preset_unit: kg
+      onfield_unit: kg
+    - type: setting
+      text_en: "Transport timeout — transport incomplete if destination not reached in time"
+      text_it: "Timeout trasporto — incompleto se la destinazione non è raggiunta in tempo"
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+
+performance:
+  rows: []

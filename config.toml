@@ -3,7 +3,12 @@
 version = ""
 
 [knowledge]
-# Path to tia-knowledge repo's dist/library_manifest.json
+# HTTP endpoint exposed by tia-knowledge Docker container.
+# manifest_client.py tries this first (5 s timeout), then falls back to manifest_path.
+# Comment out or leave empty to always use filesystem.
+manifest_url = "http://localhost:8080/api/manifest"
+
+# Filesystem fallback: path to tia-knowledge repo's dist/library_manifest.json
 # Can be absolute or relative to this config.toml
 manifest_path = "../tia-knowledge/dist/library_manifest.json"
 

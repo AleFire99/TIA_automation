@@ -1,0 +1,462 @@
+component_id: sorbent_injection
+title_en: "Sorbent Injection {instance_id}"
+title_it: ""
+params:
+  - name: instance_id
+    default: "SI1"
+    description: Instance label, e.g. SI1
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .SI1
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical devices has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all pneumatic devices has been done correctly
+      text_it: ""
+    - type: separator
+    - type: subsection
+      title_en: Gravimetric feeder
+      title_it: ""
+    - type: separator
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of weighing system has been done correctly
+      text_it: ""
+    - type: check
+      text_en: High level limit switch installed and tested
+      text_it: ""
+      tag: "LSH01.H1{tag_prefix}"
+    - type: check
+      text_en: Rotary valve motor rotation verified
+      text_it: ""
+      tag: "M01.RV1{tag_prefix}"
+    - type: check
+      text_en: Fan rotary valve motor rotation verified
+      text_it: ""
+      tag: "M02.RV1{tag_prefix}"
+    - type: separator
+    - type: subsection
+      title_en: Vibrator
+      title_it: ""
+    - type: separator
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: ""
+    - type: separator
+    - type: subsection
+      title_en: Conveying line
+      title_it: ""
+    - type: separator
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Blower motor rotation verified
+      text_it: ""
+    - type: check
+      text_en: Oil level of blower verified
+      text_it: ""
+    - type: check
+      text_en: Heat exchanger motor rotation verified
+      text_it: ""
+    - type: check
+      text_en: Rotary valve motor rotation verified
+      text_it: ""
+
+presetting:
+  rows:
+    - type: subsection
+      title_en: Gravimetric feeder
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Pressure regulator flushing rotary valve
+      text_it: ""
+      tag: "PIC01.RV1{tag_prefix}"
+      preset_value: "3.0"
+      preset_unit: Bar
+      onfield_unit: Bar
+    - type: setting
+      text_en: Pressure regulator fluidization
+      text_it: ""
+      tag: "PIC01.H1{tag_prefix}"
+      preset_value: "3.0"
+      preset_unit: Bar
+      onfield_unit: Bar
+    - type: separator
+    - type: subsection
+      title_en: Vibrator
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Flow regulator vibrator
+      text_it: ""
+      preset_value: "1.0"
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: separator
+    - type: subsection
+      title_en: Conveying line
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Pressure regulator flushing rotary valve
+      text_it: ""
+      tag: "PIC01.RV2{tag_prefix}"
+      preset_value: "3.0"
+      preset_unit: Bar
+      onfield_unit: Bar
+    - type: setting
+      text_en: Flow regulator rotary valve
+      text_it: ""
+      preset_value: "3.0"
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: Pressure empty line
+      text_it: ""
+      preset_value: "0.1"
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Pressure line block
+      text_it: ""
+      preset_value: "0.4"
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Blower frequency
+      text_it: ""
+      preset_value: "75.0"
+      preset_unit: "%"
+      onfield_unit: "%"
+    - type: separator
+    - type: setting
+      text_en: Bulk density
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "kg/m3"
+    - type: setting
+      text_en: Maximum flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"
+
+software:
+  rows:
+    - type: subsection
+      title_en: Gravimetric feeder
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Start fluidizing time
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Stop fluidizing time
+      text_it: ""
+      preset_value: "600.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Fluidizing pulse on time
+      text_it: ""
+      preset_value: "1.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Fluidizing pulse off time
+      text_it: ""
+      preset_value: "5.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Low level hopper
+      text_it: ""
+      preset_value: "50.0"
+      preset_unit: kg
+      onfield_unit: kg
+    - type: setting
+      text_en: High level hopper
+      text_it: ""
+      preset_value: "200.0"
+      preset_unit: kg
+      onfield_unit: kg
+    - type: setting
+      text_en: Filter cleaning on time
+      text_it: ""
+      preset_value: "0.5"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Filter cleaning off time
+      text_it: ""
+      preset_value: "5.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Empty hopper alarm setting
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: kg
+      onfield_unit: kg
+    - type: setting
+      text_en: Empty hopper alarm time
+      text_it: ""
+      preset_value: "120.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: separator
+    - type: subsection
+      title_en: Vibrator
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Start vibrator
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Stop vibrator
+      text_it: ""
+      preset_value: "600.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Vibrator on time
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Vibrator off time
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: High speed blower after vibrating
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: separator
+    - type: subsection
+      title_en: Conveying line
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Emptying line time
+      text_it: ""
+      preset_value: "60.0"
+      preset_unit: sec
+      onfield_unit: Sec
+    - type: setting
+      text_en: Weighing system stabilizing
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: Sec
+    - type: setting
+      text_en: Timeout line-block
+      text_it: ""
+      preset_value: "360.0"
+      preset_unit: sec
+      onfield_unit: Sec
+
+performance:
+  rows:
+    - type: subsection
+      title_en: Test 1
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Volumetric feeder motor frequency
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Hz
+    - type: setting
+      text_en: Convey line pressure
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Quantity of material conveyed
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Kg
+    - type: setting
+      text_en: Conveying time
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Sec
+    - type: setting
+      text_en: Calculated flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"
+    - type: separator
+    - type: subsection
+      title_en: Test 2
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Volumetric feeder motor frequency
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Hz
+    - type: setting
+      text_en: Convey line pressure
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Quantity of material conveyed
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Kg
+    - type: setting
+      text_en: Conveying time
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Sec
+    - type: setting
+      text_en: Calculated flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"
+    - type: separator
+    - type: subsection
+      title_en: Test 3
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Volumetric feeder motor frequency
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Hz
+    - type: setting
+      text_en: Convey line pressure
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Quantity of material conveyed
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Kg
+    - type: setting
+      text_en: Conveying time
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Sec
+    - type: setting
+      text_en: Calculated flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"
+    - type: separator
+    - type: subsection
+      title_en: Test 4
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Volumetric feeder motor frequency
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Hz
+    - type: setting
+      text_en: Convey line pressure
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Quantity of material conveyed
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Kg
+    - type: setting
+      text_en: Conveying time
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Sec
+    - type: setting
+      text_en: Calculated flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"
+    - type: separator
+    - type: subsection
+      title_en: Test 5
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Volumetric feeder motor frequency
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Hz
+    - type: setting
+      text_en: Convey line pressure
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Bar
+    - type: setting
+      text_en: Quantity of material conveyed
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Kg
+    - type: setting
+      text_en: Conveying time
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: Sec
+    - type: setting
+      text_en: Calculated flow rate
+      text_it: ""
+      preset_value: ""
+      preset_unit: ""
+      onfield_unit: "Kg/h"

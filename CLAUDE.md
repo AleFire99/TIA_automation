@@ -2,12 +2,19 @@
 
 ## Purpose
 
-Automation tool for generating the initial PLC project structure from an Excel/CSV IO list.
-Reads `dist/library_manifest.json` (produced by tia-knowledge) as source of truth for
-UDT structure and FB names, then generates ready-to-import TIA Portal source files.
+Engineering automation suite for NTE pneumatic conveying projects. Primary input is
+**plant.json** — a structured export from Autodesk Plant 3D (P&ID tool) via SQL.
+Reads `library_manifest.json` (produced by tia-knowledge, exposed via Docker HTTP API)
+as source of truth for UDT/FB structure.
 
-Provides a web UI (FastAPI + React) for engineers to upload an IO list, review resolved
-devices, and trigger the full pipeline with live progress streaming.
+**Tools provided:**
+- **IO list generation** — plant.json → Excel IO list for engineer review
+- **AML sanity check** — cross-validate plant.json IO counts against hardware config
+- **PLC code generation** — plant.json + manifest → TIA Portal .s7dcl source files
+- **Document generation** — acceptance certificates (Excel), software specs, network diagrams
+- **Web UI orchestrator** — FastAPI + React, coordinates all tools with live SSE feedback
+
+> Legacy xlsx/csv IO list upload still supported for backward compatibility.
 
 ---
 
@@ -15,35 +22,71 @@ devices, and trigger the full pipeline with live progress streaming.
 
 ```
 tia-automation/
+├── schemas/
+│   └── plant.json               ← JSON Schema (draft-2020-12) for plant.json v1.0.0
+│
 ├── pipeline/                    ← pure business logic (no UI dependency)
-│   ├── parse.py                 ← Excel/CSV → list[Row]
+│   ├── plant_model.py           ← PlantModel dataclasses, load/validate, bridge fns
+│   ├── manifest_client.py       ← HTTP fetch (tia-knowledge Docker) + filesystem fallback
+│   ├── parse.py                 ← Excel/CSV → list[Row]  (legacy + io_list validation)
 │   ├── resolve.py               ← Instance path → UDT/FB via manifest
 │   ├── generate.py              ← Jinja2 → .s7dcl source files
 │   ├── generate_tag_tables.py   ← Jinja2 → TIA Document XML tag tables
+│   ├── render_docs.py           ← YAML template → Markdown document renderer
 │   └── tia_import.py            ← siemens_tia_scripting orchestration
-├── templates/                   ← Jinja2 .j2 templates
-├── app/                         ← FastAPI web server (the UI)
+│
+├── tools/                       ← standalone CLI tools
+│   ├── io_list_gen.py           ← plant.json → io_list.xlsx
+│   ├── aml_check.py             ← plant.json + .aml → validation report
+│   └── doc_gen/
+│       ├── spec.py              ← software specification (Markdown)
+│       ├── network.py           ← network architecture (Markdown)
+│       └── acceptance_cert/     ← acceptance certificate (Excel, bilingual EN/IT)
+│           ├── generate.py      ← openpyxl Excel generator (ported from standalone)
+│           ├── bridge.py        ← plant.json → AC project YAML
+│           └── components/specs/  ← 14 YAML component specs (bbu, filter, nol_vac, ...)
+│
+├── doc_templates/               ← YAML document structure templates
+│   ├── spec.yaml                ← software specification template
+│   └── network.yaml             ← network architecture template
+│
+├── templates/                   ← Jinja2 .j2 templates for code gen
+│
+├── app/                         ← FastAPI web server (orchestrator UI)
 │   ├── main.py                  ← FastAPI app + router mounting
-│   ├── state.py                 ← PipelineConfig, session state
+│   ├── state.py                 ← Session state (centers on PlantModel)
 │   ├── aml_parser.py            ← AML hardware config parser
 │   └── routes/
+│       ├── plant.py             ← POST/GET /api/plant (upload plant.json)
+│       ├── io_list.py           ← GET /api/io-list (generate + download xlsx)
+│       ├── aml_check.py         ← POST /api/aml-check
+│       ├── doc_gen.py           ← POST /api/docs/{type}
 │       ├── config.py            ← GET/POST /api/config
 │       ├── devices.py           ← GET/PATCH /api/devices
 │       ├── dialog.py            ← Windows tkinter file/folder pickers
-│       ├── files.py             ← POST /api/files (upload IO list + AML)
-│       ├── manifest.py          ← GET /api/manifest
+│       ├── files.py             ← upload IO list (.xlsx/.csv) + AML
+│       ├── manifest.py          ← GET /api/manifest (via manifest_client)
 │       └── pipeline.py          ← POST /api/pipeline (SSE streaming)
+│
 ├── frontend/                    ← Vite + React 19 source
-│   └── src/
+│   └── src/screens/
+│       ├── Screen1Upload.jsx    ← upload plant.json + AML
+│       ├── Screen2Review.jsx    ← review/edit devices
+│       ├── Screen3IOList.jsx    ← preview + download IO list xlsx
+│       ├── Screen4Config.jsx    ← project config
+│       ├── Screen5DocGen.jsx    ← document generation + download
+│       └── Screen6Run.jsx       ← TIA Portal import (SSE)
+│
 ├── tests/
-│   ├── fixtures/                ← CSV test IO lists
+│   ├── fixtures/                ← CSV + plant.json test fixtures
 │   └── test_*.py
+│
 ├── io_lists/                    ← template + sample IO lists
 ├── generated/                   ← gitignored pipeline output
 ├── dist/
-│   └── library_manifest.json    ← local fallback copy (primary: tia-knowledge/dist/)
+│   └── library_manifest.json    ← local fallback (primary: tia-knowledge Docker)
 ├── config.py                    ← path constants (reads config.toml)
-└── config.toml                  ← TIA paths + knowledge repo location
+└── config.toml                  ← TIA paths, knowledge repo + manifest URL
 ```
 
 ---
@@ -59,26 +102,52 @@ tia-automation/
 
 ## Manifest Source of Truth
 
-`config.toml [knowledge].manifest_path` → points to `../tia-knowledge/dist/library_manifest.json`.
-`config.py` resolves this path and falls back to `dist/library_manifest.json` if the
-tia-knowledge repo isn't co-located.
+Primary: `config.toml [knowledge].manifest_url` → tia-knowledge Docker HTTP API.
+`pipeline/manifest_client.py` fetches from URL (5 s timeout), falls back to
+`[knowledge].manifest_path` (filesystem), then `dist/library_manifest.json`.
+
+```toml
+[knowledge]
+manifest_url  = "http://localhost:8080/api/manifest"
+manifest_path = "../tia-knowledge/dist/library_manifest.json"
+```
 
 **Never edit `dist/library_manifest.json` manually** — it's produced by tia-knowledge.
-To update: run `python scripts/generate_docs.py` in tia-knowledge.
+To update: run `python scripts/ingest.py` in tia-knowledge, then rebuild Docker image.
 
 ---
 
-## Pipeline Flow
+## Data Flow
 
 ```
-Excel/CSV IO list  (parse.py)
-    → list[Row]   (resolve.py: reads manifest, signature-matches UDTs)
-    → device_udt_map   (generate.py: renders Jinja2 → .s7dcl files)
-    → generated/<project>/PLC_1/
-        ├── Program blocks/      .s7dcl files (Plant, HMI, FCs, instance DBs)
-        └── PLC tags/            XML tag tables (Document format, TIA V20)
-    → tia_import.py: create project → import hardware → instantiate library
-                   → import sources → compile
+Plant 3D (P&ID) → SQL → plant.json  (colleague's extractor)
+                              │
+              library_manifest.json  (tia-knowledge Docker HTTP)
+                              │
+        ┌─────────────────────┼────────────────────────────┐
+        ▼                     ▼                ▼            ▼
+  io_list_gen           aml_check          code_gen      doc_gen/
+  plant.json            plant.json +       plant.json +  acceptance_cert
+  → xlsx               .aml → report      manifest →    (Excel, bilingual)
+                                           .s7dcl + XML  spec.md, network.md
+        └─────────────────────┼────────────────────────────┘
+                              ▼
+                   Web UI Orchestrator (FastAPI + React)
+                              │
+                   tia_import.py → TIA Portal COM
+```
+
+**Legacy path (still supported):**
+```
+Excel/CSV IO list → parse.py → list[Row] → resolve.py → generate.py → tia_import.py
+```
+
+**New primary path:**
+```
+plant.json → plant_model.py (PlantModel) → plant_model_to_rows() → [same generate.py]
+                                         → io_list_gen.py → xlsx
+                                         → render_docs.py → Markdown docs
+                                         → acceptance_cert/bridge.py → AC xlsx
 ```
 
 ---
@@ -95,20 +164,67 @@ cd frontend && npm run dev    # localhost:5173, proxies API to :8765
 
 ---
 
-## Running the Pipeline (CLI)
+## Running Tools (CLI)
 
 ```bash
-# Parse + resolve + generate
-uv run python pipeline/generate.py --project my_project --eio io_lists/my_project.xlsx
+# IO list generation from plant.json
+uv run python tools/io_list_gen.py --plant plant.json --output io_lists/out.xlsx
 
-# Generate tag tables
-uv run python pipeline/generate_tag_tables.py --project my_project
+# AML sanity check
+uv run python tools/aml_check.py --plant plant.json --aml io_lists/hw.aml
+
+# Acceptance certificate (Excel, bilingual)
+uv run python tools/doc_gen/acceptance_cert/bridge.py \
+    --plant plant.json --output output/
+
+# Software specification (Markdown)
+uv run python tools/doc_gen/spec.py --plant plant.json --output docs/spec.md
+
+# Code generation (legacy CLI, still works)
+uv run python pipeline/generate.py --project my_project --eio io_lists/my_project.xlsx
 
 # TIA import (full run)
 uv run python pipeline/tia_import.py --project my_project \
     --hardware io_lists/my_project.aml \
     --create-project --try-instantiate --import-sources --compile
 ```
+
+---
+
+## plant.json Schema (v1.1.0)
+
+Full JSON Schema: `schemas/plant.json`. Key shape:
+
+```
+project.name          string  ^[A-Za-z0-9_\-]+$  (TIA project folder name, no spaces)
+project.areas[]                                   (CPU assignment is in IO list, NOT here)
+  .name               string  (ISA area code; "" = root/no area grouping)
+  .devices[]
+    .tag              string  ^[A-Za-z0-9_]+$  (e.g. XV01)
+    .udt              string | null  ^UDT_[A-Za-z0-9_]+$  (null = auto-detect)
+    .signals[]
+      .tag_name       string  (ISA-5.1: TR01.XV01.ZSL)
+      .io_type        DI | DO | AI | AO
+      .data_type      BOOL | INT | DINT | REAL | WORD
+      .device_type    string  (ZSL, ZSH, XY, WT, ...)
+      .device_n       string  (01, 01A, 01B, ...)
+      .comment        string | null
+    .child_devices[]  (one nesting level, e.g. Nolvac → XV01)
+source.tool / .tool_version / .exported_at (ISO 8601 UTC)
+```
+
+**Separation of concerns:**
+- `plant.json` — P&ID data only (devices, signals, areas, UDT hints)
+- `IO list` — CPU assignment, JB index/address, tag table (engineer fills this)
+- `AML` — PLC models, quantities, network architecture
+
+**For the Plant 3D extractor (colleague):**
+- `project.name` no spaces — used as TIA Portal folder name
+- `area.name` use `""` for root instruments, never `null`
+- Split ISA codes: `ZSL01` → `device_type="ZSL"`, `device_n="01"`; `XY01A` → type=`XY`, n=`01A`
+- `device.udt`: set if Plant 3D lib annotation present; `null` = auto-detect from manifest
+- `child_devices`: one level max only
+- Do NOT include `address`, `tag_table`, or CPU info — those belong in the IO list
 
 ---
 
@@ -212,6 +328,36 @@ Source of truth: `dist/library_manifest.json` (from tia-knowledge).
 
 ---
 
+## Acceptance Certificate Tool
+
+Standalone generator at `tools/doc_gen/acceptance_cert/` (ported from external project).
+Produces bilingual EN/IT styled Excel checklists per project.
+
+**14 component specs** (YAML): `bbu`, `transporter`, `filter`, `nol_vac`, `load_cells`,
+`hoist`, `hoist_basic`, `minijet`, `splitter`, `diverter_valve`, `vibrator`,
+`truck_loading`, `fluidizing_system`, `sorbent_injection`, `software`.
+
+**4 blocks per component:** `hardware` (installation) → `presetting` (regulator settings)
+→ `software` (PLC parameters) → `performance` (on-site results).
+
+`bridge.py` maps plant.json UDTs/tags → component types, generates project YAML,
+then calls `generate.py`.
+
+UDT → component mapping:
+
+| plant.json UDT / tag pattern | AC component type |
+|------------------------------|-------------------|
+| UDT_Filter_1_sleeve          | filter            |
+| UDT_Filter_2_sleeves         | filter            |
+| UDT_Nolvac                   | nol_vac           |
+| UDT_Load_cells               | load_cells        |
+| UDT_Pinch_diverter           | diverter_valve    |
+| SB* tag pattern              | bbu               |
+| P0* tag pattern              | transporter       |
+| (always)                     | software          |
+
+---
+
 ## Git Flow
 
 | Branch | Purpose |
@@ -221,3 +367,34 @@ Source of truth: `dist/library_manifest.json` (from tia-knowledge).
 | `feature/<name>` | Branched from `develop` |
 
 Never commit directly to `main`.
+
+---
+
+## Roadmap
+
+### Phase 1 — Foundation *(current: `feature/arch-overhaul`)*
+- `schemas/plant.json` — freeze plant JSON schema v1.0.0
+- `pipeline/plant_model.py` — PlantModel dataclasses + bridge functions
+- `pipeline/manifest_client.py` — HTTP fetch + filesystem fallback
+- `config.toml`: add `[knowledge].manifest_url`
+
+### Phase 2 — Tools
+- `tools/io_list_gen.py` — plant.json → xlsx
+- `tools/aml_check.py` — plant.json + AML → validation report
+- `tools/doc_gen/acceptance_cert/` — port existing AC generator + `bridge.py`
+- `pipeline/render_docs.py` — YAML template → Markdown renderer
+- `doc_templates/spec.yaml`, `network.yaml`
+
+### Phase 3 — Web UI Orchestrator
+- `app/routes/plant.py`, `io_list.py`, `aml_check.py`, `doc_gen.py`
+- Refactor `state.py`, `files.py`, `devices.py`, `manifest.py`
+- Frontend: Screen3IOList, Screen5DocGen (AC download), Screen6Run (renamed)
+
+### Phase 4 — Code Gen Refinement
+- `generate.py`: `generate_from_plant()` entry point (wraps bridge → existing logic)
+- Template refinements from real-project feedback
+
+### Phase 5 — Integration & Release
+- End-to-end test with real plant.json from colleague's Plant 3D extractor
+- tia-knowledge Docker API live integration
+- Merge `feature/arch-overhaul` → `develop` → `main`

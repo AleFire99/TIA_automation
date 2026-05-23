@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.1.0",
+  "source": {
+    "tool": "plant3d-sql-extractor",
+    "tool_version": "0.1.0",
+    "exported_at": "2026-05-23T08:30:00Z",
+    "plant3d_project": "Project_Alpha_PID",
+    "notes": "Example fixture for unit tests"
+  },
+  "project": {
+    "name": "Project_Alpha",
+    "description": "Powder handling and pneumatic conveying — Phase 1",
+    "revision": "Rev B",
+    "customer": "Acme Corp",
+    "areas": [
+      {
+        "name": "TR01",
+        "description": "Tray 01 — Feed Zone",
+        "devices": [
+          {
+            "tag": "XV01",
+            "description": "Feed inlet butterfly valve",
+            "udt": "UDT_SS_Valve",
+            "signals": [
+              {
+                "tag_name": "TR01.XV01.ZSL",
+                "io_type": "DI",
+                "data_type": "BOOL",
+                "device_type": "ZSL",
+                "device_n": "01",
+                "comment": "TR01 XV01 limit switch closed"
+              },
+              {
+                "tag_name": "TR01.XV01.ZSH",
+                "io_type": "DI",
+                "data_type": "BOOL",
+                "device_type": "ZSH",
+                "device_n": "01",
+                "comment": "TR01 XV01 limit switch open"
+              },
+              {
+                "tag_name": "TR01.XV01.XY",
+                "io_type": "DO",
+                "data_type": "BOOL",
+                "device_type": "XY",
+                "device_n": "01",
+                "comment": "TR01 XV01 solenoid command"
+              }
+            ],
+            "child_devices": []
+          },
+          {
+            "tag": "XV02",
+            "description": "Discharge butterfly valve (double-acting)",
+            "udt": "UDT_DS_Valve",
+            "signals": [
+              {
+                "tag_name": "TR01.XV02.ZSL",
+                "io_type": "DI",
+                "data_type": "BOOL",
+                "device_type": "ZSL",
+                "device_n": "02",
+                "comment": "TR01 XV02 limit switch closed"
+              },
+              {
+                "tag_name": "TR01.XV02.ZSH",
+                "io_type": "DI",
+                "data_type": "BOOL",
+                "device_type": "ZSH",
+                "device_n": "02",
+                "comment": "TR01 XV02 limit switch open"
+              },
+              {
+                "tag_name": "TR01.XV02.XYA",
+                "io_type": "DO",
+                "data_type": "BOOL",
+                "device_type": "XY",
+                "device_n": "02A",
+                "comment": "TR01 XV02 solenoid open"
+              },
+              {
+                "tag_name": "TR01.XV02.XYB",
+                "io_type": "DO",
+                "data_type": "BOOL",
+                "device_type": "XY",
+                "device_n": "02B",
+                "comment": "TR01 XV02 solenoid close"
+              }
+            ],
+            "child_devices": []
+          }
+        ]
+      },
+      {
+        "name": "TR02",
+        "description": "Tray 02 — Weighing Zone",
+        "devices": [
+          {
+            "tag": "WT01",
+            "description": "Batch weighing system",
+            "udt": "UDT_Load_cells",
+            "signals": [
+              {
+                "tag_name": "TR02.WT01.weight",
+                "io_type": "AI",
+                "data_type": "INT",
+                "device_type": "WT",
+                "device_n": "01",
+                "comment": "TR02 WT01 batch weight raw signal"
+              }
+            ],
+            "child_devices": []
+          },
+          {
+            "tag": "VC01",
+            "description": "Nolvac vacuum conveying unit",
+            "udt": "UDT_Nolvac",
+            "signals": [],
+            "child_devices": [
+              {
+                "tag": "XV01",
+                "description": "Nolvac discharge valve",
+                "udt": "UDT_SS_Valve",
+                "signals": [
+                  {
+                    "tag_name": "TR02.VC01.XV01.ZSL",
+                    "io_type": "DI",
+                    "data_type": "BOOL",
+                    "device_type": "ZSL",
+                    "device_n": "01",
+                    "comment": "TR02 VC01 discharge valve closed"
+                  },
+                  {
+                    "tag_name": "TR02.VC01.XV01.ZSH",
+                    "io_type": "DI",
+                    "data_type": "BOOL",
+                    "device_type": "ZSH",
+                    "device_n": "01",
+                    "comment": "TR02 VC01 discharge valve open"
+                  },
+                  {
+                    "tag_name": "TR02.VC01.XV01.XY",
+                    "io_type": "DO",
+                    "data_type": "BOOL",
+                    "device_type": "XY",
+                    "device_n": "01",
+                    "comment": "TR02 VC01 discharge valve solenoid"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
