@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTheme } from '../theme'
-import { get, post, downloadFile } from '../api/client'
+import { get, post, upload, downloadFile } from '../api/client'
 import Icon from '../components/Icon'
 import Btn from '../components/Btn'
 
@@ -64,6 +64,7 @@ function DeviceCard({ device, onDragStart }) {
 
 export default function Screen3IOList({ onNavigate }) {
   const { T } = useTheme()
+  const [tab, setTab] = useState('designer')            // 'designer' | 'hw-check'
   const [data, setData] = useState(null)
   const [assignments, setAssignments] = useState({})
   const [jbConfig, setJbConfig] = useState({})
@@ -78,6 +79,12 @@ export default function Screen3IOList({ onNavigate }) {
   const [downloadingCsv, setDownloadingCsv] = useState(false)
   const [newJbInputs, setNewJbInputs] = useState({})
   const saveTimer = useRef(null)
+  // HW Check tab state
+  const [amlData, setAmlData] = useState(null)
+  const [amlLoading, setAmlLoading] = useState(false)
+  const [checkResult, setCheckResult] = useState(null)
+  const [checking, setChecking] = useState(false)
+  const amlRef = useRef(null)
 
   useEffect(() => {
     setLoading(true)
@@ -233,10 +240,56 @@ export default function Screen3IOList({ onNavigate }) {
     const a = d.area || '(root)'; (acc[a] = acc[a] || []).push(d); return acc
   }, {})
 
+  const handleAml = async (file) => {
+    if (!file) return
+    setAmlLoading(true); setError(null)
+    try {
+      const d = await upload('/upload/aml', file)
+      setAmlData(d)
+      setCheckResult(null)
+    } catch (e) { setError(e.message) }
+    finally { setAmlLoading(false) }
+  }
+
+  const runCheck = async () => {
+    setChecking(true); setError(null)
+    try {
+      const result = await post('/aml-check', {})
+      setCheckResult(result)
+    } catch (e) { setError(e.message) }
+    finally { setChecking(false) }
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
 
-      {/* ── Header ── */}
+      {/* ── Tab bar ── */}
+      <div style={{ display: 'flex', gap: 2, borderBottom: `1px solid ${T.border}`,
+                    padding: '0 20px', flexShrink: 0 }}>
+        {[['designer', 'IO List Designer'], ['hw-check', 'Hardware Check']].map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)} style={{
+            padding: '9px 14px', background: 'none', border: 'none',
+            borderBottom: tab === id ? `2px solid ${T.accent}` : '2px solid transparent',
+            color: tab === id ? T.accent : T.textSecondary,
+            fontWeight: tab === id ? 700 : 500, fontSize: 12,
+            cursor: 'pointer', transition: 'all 0.15s',
+          }}>{label}</button>
+        ))}
+      </div>
+
+      {tab === 'hw-check' && (
+        <HwCheckTab
+          T={T} amlData={amlData} amlLoading={amlLoading}
+          checkResult={checkResult} checking={checking}
+          amlRef={amlRef} onDrop={handleAml} onRun={runCheck}
+          error={error}
+        />
+      )}
+
+      {tab === 'designer' && (
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+
+      {/* ── Designer header ── */}
       <div style={{ padding: '12px 20px', borderBottom: `1px solid ${T.border}`,
                     display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
         <div style={{ flex: 1 }}>
@@ -527,6 +580,9 @@ export default function Screen3IOList({ onNavigate }) {
         </div>
       )}
 
+      </div>
+      )}
+
       {/* ── Navigation ── */}
       <div style={{ padding: '10px 20px', borderTop: `1px solid ${T.border}`, flexShrink: 0,
                     display: 'flex', justifyContent: 'space-between' }}>
@@ -537,6 +593,190 @@ export default function Screen3IOList({ onNavigate }) {
           Continue <Icon name="chevronRight" size={13} color="currentColor" />
         </Btn>
       </div>
+
+    </div>
+  )
+}
+
+const CAT_COLOR = { DI: '#C41400', DO: '#7c5cfc', AI: '#D97706', AO: '#16A34A' }
+
+function AmlFileZone({ loaded, loading, filename, onDrop, onClickRef }) {
+  const { T } = useTheme()
+  const [over, setOver] = useState(false)
+  const counter = useRef(0)
+  if (loaded) {
+    return (
+      <div onClick={() => onClickRef.current?.click()}
+           style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px',
+                    background: T.greenDim, border: `1px solid rgba(22,163,74,0.25)`,
+                    borderRadius: 8, cursor: 'pointer' }}
+           title="Click to replace">
+        <Icon name="check" size={15} color={T.green} />
+        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                       color: T.textPrimary, flex: 1 }}>{filename}</span>
+        <Icon name="refresh" size={13} color={T.textMuted} />
+      </div>
+    )
+  }
+  return (
+    <div
+      onDragEnter={e => { e.preventDefault(); counter.current++; setOver(true) }}
+      onDragLeave={() => { counter.current--; if (counter.current === 0) setOver(false) }}
+      onDragOver={e => e.preventDefault()}
+      onDrop={e => { e.preventDefault(); counter.current = 0; setOver(false); onDrop(e.dataTransfer.files[0]) }}
+      onClick={() => onClickRef.current?.click()}
+      style={{
+        border: `2px dashed ${over ? T.accent : T.border}`, borderRadius: 8,
+        padding: '28px 20px', display: 'flex', flexDirection: 'column',
+        alignItems: 'center', gap: 10, cursor: loading ? 'wait' : 'pointer',
+        transition: 'all 0.2s', background: over ? T.accentDim : T.elevated,
+      }}
+    >
+      {loading
+        ? <div style={{ animation: 'spin 1s linear infinite', display: 'flex' }}>
+            <Icon name="loader" size={22} color={T.accent} />
+          </div>
+        : <Icon name="cpu" size={22} color={over ? T.accent : T.textMuted} />
+      }
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 3,
+                      color: over ? T.accent : T.textPrimary }}>
+          {loading ? 'Uploading…' : 'Drop .aml here'}
+        </div>
+        <div style={{ fontSize: 11, color: T.textSecondary }}>Exported from TIA Portal hardware catalog</div>
+      </div>
+    </div>
+  )
+}
+
+function CheckResultPanel({ result }) {
+  const { T } = useTheme()
+  const [showInfo, setShowInfo] = useState(false)
+  const ok = result.ok
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{
+        padding: '10px 14px', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 8,
+        background: ok ? T.greenDim : T.redDim,
+        border: `1px solid ${ok ? 'rgba(22,163,74,0.25)' : 'rgba(220,38,38,0.25)'}`,
+      }}>
+        <Icon name={ok ? 'check' : 'x'} size={14} color={ok ? T.green : T.red} />
+        <span style={{ fontSize: 13, fontWeight: 700, color: ok ? T.green : T.red }}>
+          {ok ? 'Hardware check passed' : `${result.error_count} error${result.error_count !== 1 ? 's' : ''}`}
+        </span>
+        {result.warning_count > 0 && (
+          <span style={{ fontSize: 12, color: T.amber, marginLeft: 4 }}>
+            · {result.warning_count} warning{result.warning_count !== 1 ? 's' : ''}
+          </span>
+        )}
+      </div>
+      {result.errors.map((e, i) => (
+        <div key={i} style={{ padding: '7px 12px', background: T.redDim,
+                              border: `1px solid rgba(220,38,38,0.2)`, borderRadius: 5,
+                              fontSize: 12, color: T.red, fontFamily: "'JetBrains Mono',monospace" }}>
+          {e}
+        </div>
+      ))}
+      {result.warnings.map((w, i) => (
+        <div key={i} style={{ padding: '7px 12px', background: T.amberDim,
+                              border: `1px solid rgba(200,140,0,0.2)`, borderRadius: 5,
+                              fontSize: 12, color: T.amber, fontFamily: "'JetBrains Mono',monospace" }}>
+          {w}
+        </div>
+      ))}
+      {result.info.length > 0 && (
+        <div>
+          <button onClick={() => setShowInfo(v => !v)} style={{
+            background: 'none', border: 'none', color: T.textMuted, fontSize: 11,
+            cursor: 'pointer', padding: '2px 0', fontFamily: 'inherit',
+          }}>
+            {showInfo ? '▾' : '▸'} {result.info.length} info message{result.info.length !== 1 ? 's' : ''}
+          </button>
+          {showInfo && result.info.map((m, i) => (
+            <div key={i} style={{ padding: '4px 10px', fontSize: 11, color: T.textSecondary,
+                                  fontFamily: "'JetBrains Mono',monospace", whiteSpace: 'pre' }}>
+              {m}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function HwCheckTab({ T, amlData, amlLoading, checkResult, checking, amlRef, onDrop, onRun, error }) {
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px',
+                  display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
+          Hardware Check
+        </div>
+        <div style={{ fontSize: 12, color: T.textSecondary }}>
+          Upload the AML hardware config to verify CPU assignments and module capacity against your IO list.
+        </div>
+      </div>
+
+      <input ref={amlRef} type="file" accept=".aml" style={{ display: 'none' }}
+             onChange={e => { onDrop(e.target.files[0]); e.target.value = '' }} />
+
+      <AmlFileZone
+        loaded={!!amlData} loading={amlLoading}
+        filename={amlData?.filename}
+        onDrop={onDrop} onClickRef={amlRef}
+      />
+
+      {amlData && (
+        <div style={{ padding: '10px 14px', background: T.elevated,
+                      border: `1px solid ${T.border}`, borderRadius: 6 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: T.textSecondary,
+                        marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Stations
+          </div>
+          {(amlData.stations || []).map((s, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8,
+                                   padding: '5px 0', borderBottom: i < amlData.stations.length - 1
+                                     ? `1px solid ${T.border}` : 'none' }}>
+              <Icon name="cpu" size={12} color={T.accent} />
+              <span style={{ fontSize: 12, fontWeight: 600, color: T.textPrimary,
+                             fontFamily: "'JetBrains Mono',monospace" }}>
+                {s.cpu?.name || s.name}
+              </span>
+              {s.cpu?.type_name && (
+                <span style={{ fontSize: 11, color: T.textMuted }}>{s.cpu.type_name}</span>
+              )}
+              <span style={{ marginLeft: 'auto', fontSize: 11, fontFamily: "'JetBrains Mono',monospace",
+                             color: T.textSecondary }}>
+                {['DI','DO','AI','AO'].filter(k => s.totals?.[k.toLowerCase()] > 0)
+                  .map(k => (
+                    <span key={k} style={{ marginLeft: 8, color: CAT_COLOR[k] }}>
+                      {k} {s.totals[k.toLowerCase()]}
+                    </span>
+                  ))}
+              </span>
+            </div>
+          ))}
+          {(!amlData.stations || amlData.stations.length === 0) && (
+            <div style={{ fontSize: 12, color: T.textMuted }}>No stations found in AML.</div>
+          )}
+        </div>
+      )}
+
+      {amlData && (
+        <Btn onClick={onRun} disabled={checking}>
+          {checking ? 'Checking…' : 'Run Hardware Check'}
+        </Btn>
+      )}
+
+      {checkResult && <CheckResultPanel result={checkResult} />}
+
+      {error && (
+        <div style={{ padding: '8px 12px', background: T.redDim,
+                      border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6,
+                      fontSize: 12, color: T.red }}>
+          {error}
+        </div>
+      )}
     </div>
   )
 }

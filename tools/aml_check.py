@@ -1,15 +1,14 @@
 """
-AML sanity check: cross-validate plant.json against hardware config (.aml).
+AML hardware check: cross-validate IO list against hardware config (.aml).
 
-Checks:
-  1. Total signal counts (DI/DO/AI/AO) in plant.json vs AML total capacity
-  2. Reports per-station breakdown from AML for engineering reference
+Checks per-CPU:
+  1. CPU in IO list -> match against AML station by name (case-insensitive)
+  2. Per-IO-type capacity check: used <= available
+  3. CPU in IO list but missing in AML -> ERROR
+  4. AML station not referenced in IO list -> WARNING
+  5. Signals with no CPU assigned -> WARNING
 
-CPU assignment is not in plant.json (it lives in the IO list). This check
-validates overall hardware capacity, not per-CPU distribution.
-
-CLI:
-    uv run python tools/aml_check.py --plant plant.json --aml hardware.aml [--json]
+CLI:    uv run python tools/aml_check.py --io-list io_list.xlsx --aml hardware.aml [--json]
 
 Exit code: 0 = all OK, 1 = warnings only, 2 = errors found.
 """
@@ -25,7 +24,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.aml_parser import parse_aml
-from pipeline.plant_model import load_plant_json
 
 
 @dataclass
@@ -50,7 +48,7 @@ class CheckResult:
 
     def print_report(self) -> None:
         status = "OK" if self.ok else "FAILED"
-        print(f"\n=== AML Sanity Check: {status} ===\n")
+        print(f"\n=== AML Hardware Check: {status} ===\n")
         for msg in self.info:
             print(f"  [INFO]    {msg}")
         for msg in self.warnings:
@@ -60,90 +58,119 @@ class CheckResult:
         print()
 
 
-def check(plant_path: Path, aml_path: Path) -> CheckResult:
+def check_io_list(rows, aml_data: dict) -> CheckResult:
+    """Cross-validate IO list rows against AML hardware config.
+
+    rows: list[Row] with r.cpu and r.io_type filled
+    aml_data: parsed dict from parse_aml()
+    """
     result = CheckResult()
 
-    plant = load_plant_json(plant_path)
-    aml = parse_aml(aml_path)
+    # Build per-CPU IO counts
+    cpu_counts: dict[str, dict[str, int]] = {}
+    unassigned = 0
+    for r in rows:
+        cpu = r.cpu.strip() if r.cpu else ""
+        if not cpu:
+            unassigned += 1
+            continue
+        if cpu not in cpu_counts:
+            cpu_counts[cpu] = {"di": 0, "do": 0, "ai": 0, "ao": 0}
+        key = r.io_type.lower()
+        if key in cpu_counts[cpu]:
+            cpu_counts[cpu][key] += 1
 
-    aml_stations = aml.get("stations", [])
-    aml_grand = aml.get("grand_totals", {"di": 0, "do": 0, "ai": 0, "ao": 0})
+    if unassigned:
+        result.warnings.append(
+            f"{unassigned} signal{'s' if unassigned != 1 else ''} have no CPU assigned — skipped"
+        )
 
-    # Plant signal totals (global — CPU assignment is in IO list, not plant.json)
-    plant_counts = _count_io_global(plant)
+    # Build AML station lookup: lower(name) -> {display, totals}
+    stations = aml_data.get("stations", [])
+    aml_lookup: dict[str, dict] = {}
+    for station in stations:
+        cpu_info = station.get("cpu") or {}
+        name = (cpu_info.get("name") or station.get("name", "")).strip()
+        if name:
+            aml_lookup[name.lower()] = {
+                "display": name,
+                "totals": station.get("totals", {}),
+            }
 
+    if not stations:
+        result.warnings.append("No PLC stations found in AML — check file format")
+
+    # Grand totals summary
+    total_io = {k: sum(c[k] for c in cpu_counts.values()) for k in ("di", "do", "ai", "ao")}
+    aml_grand = aml_data.get("grand_totals", {})
     result.info.append(
-        f"plant.json signals: "
-        f"DI={plant_counts['di']} DO={plant_counts['do']} "
-        f"AI={plant_counts['ai']} AO={plant_counts['ao']}"
+        f"IO list signals: DI={total_io['di']} DO={total_io['do']} "
+        f"AI={total_io['ai']} AO={total_io['ao']}"
     )
     result.info.append(
-        f"AML total capacity ({len(aml_stations)} station{'s' if len(aml_stations) != 1 else ''}): "
+        f"AML total capacity ({len(stations)} station{'s' if len(stations) != 1 else ''}): "
         f"DI={aml_grand.get('di', 0)} DO={aml_grand.get('do', 0)} "
         f"AI={aml_grand.get('ai', 0)} AO={aml_grand.get('ao', 0)}"
     )
 
-    # Per-station breakdown (informational)
-    for station in aml_stations:
-        cpu = station.get("cpu") or {}
-        t = station.get("totals", {})
-        result.info.append(
-            f"  Station '{station.get('name', '?')}'"
-            + (f" [{cpu.get('name', '')}]" if cpu.get("name") else "")
-            + (f" {cpu.get('ip', '')}" if cpu.get("ip") else "")
-            + f": DI={t.get('di', 0)} DO={t.get('do', 0)} AI={t.get('ai', 0)} AO={t.get('ao', 0)}"
-        )
-
-    # Capacity check: plant totals vs AML grand totals
-    for io_key, label in [("di", "DI"), ("do", "DO"), ("ai", "AI"), ("ao", "AO")]:
-        plant_n = plant_counts[io_key]
-        aml_n = aml_grand.get(io_key, 0)
-        if plant_n > aml_n:
+    # Per-CPU check
+    matched_stations: set[str] = set()
+    for cpu_name, counts in sorted(cpu_counts.items()):
+        station = aml_lookup.get(cpu_name.lower())
+        if station is None:
+            avail = [v["display"] for v in aml_lookup.values()]
             result.errors.append(
-                f"{label}: plant.json has {plant_n} signals but AML total capacity is only {aml_n}"
+                f"CPU '{cpu_name}' in IO list not found in AML"
+                + (f" (available: {avail})" if avail else " (no stations in AML)")
             )
-        elif plant_n == aml_n:
-            result.info.append(f"{label}: {plant_n}/{aml_n} — fully used")
-        else:
-            spare = aml_n - plant_n
-            result.info.append(f"{label}: {plant_n}/{aml_n} — {spare} spare channel{'s' if spare != 1 else ''}")
+            continue
+        matched_stations.add(cpu_name.lower())
+        cap = station["totals"]
+        result.info.append(f"CPU '{cpu_name}':")
+        for io_key, label in [("di", "DI"), ("do", "DO"), ("ai", "AI"), ("ao", "AO")]:
+            used = counts[io_key]
+            avail = cap.get(io_key, 0)
+            if used == 0 and avail == 0:
+                continue
+            if used > avail:
+                result.errors.append(
+                    f"  {label}: {used} signals exceeds capacity {avail} on '{cpu_name}'"
+                )
+            elif used == avail:
+                result.info.append(f"  {label}: {used}/{avail} — fully used")
+            else:
+                result.info.append(f"  {label}: {used}/{avail} — {avail - used} spare")
 
-    if not aml_stations:
-        result.warnings.append("No PLC stations found in AML — check file format")
+    # Unused AML stations
+    for key, station in aml_lookup.items():
+        if key not in matched_stations:
+            result.warnings.append(
+                f"AML station '{station['display']}' not referenced in IO list"
+            )
 
     return result
 
 
-def _count_io_global(plant: dict) -> dict[str, int]:
-    """Count total DI/DO/AI/AO signals across all areas in plant.json."""
-    counts = {"di": 0, "do": 0, "ai": 0, "ao": 0}
-    for area in plant["project"].get("areas", []):
-        for dev in area.get("devices", []):
-            all_sigs = list(dev.get("signals", []))
-            for child in dev.get("child_devices", []):
-                all_sigs.extend(child.get("signals", []))
-            for sig in all_sigs:
-                key = sig.get("io_type", "").lower()
-                if key in counts:
-                    counts[key] += 1
-    return counts
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Cross-validate plant.json against AML hardware config")
-    parser.add_argument("--plant", required=True, help="Path to plant.json")
+    parser = argparse.ArgumentParser(description="Cross-validate IO list against AML hardware config")
+    parser.add_argument("--io-list", required=True, dest="io_list",
+                        help="Path to IO list .xlsx or .csv")
     parser.add_argument("--aml", required=True, help="Path to .aml hardware config")
-    parser.add_argument("--json", action="store_true", help="Output JSON report instead of human-readable text")
+    parser.add_argument("--json", action="store_true",
+                        help="Output JSON report instead of human-readable text")
     args = parser.parse_args()
 
-    plant_path = Path(args.plant)
+    io_list_path = Path(args.io_list)
     aml_path = Path(args.aml)
 
-    for p, label in [(plant_path, "plant.json"), (aml_path, "AML file")]:
+    for p, label in [(io_list_path, "IO list"), (aml_path, "AML file")]:
         if not p.exists():
             sys.exit(f"{label} not found: {p}")
 
-    result = check(plant_path, aml_path)
+    from pipeline.parse import read_io_list
+    rows = read_io_list(io_list_path)
+    aml = parse_aml(aml_path)
+    result = check_io_list(rows, aml)
 
     if args.json:
         print(json.dumps(result.to_dict(), indent=2))
