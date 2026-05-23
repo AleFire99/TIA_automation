@@ -122,7 +122,7 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
               onMouseEnter={() => !locked && setHov(item.key)}
               onMouseLeave={() => setHov(null)}
               onClick={() => !locked && onNavigate(item.key)}
-              title={locked ? 'Upload an IO list first' : undefined}
+              title={locked ? 'Upload plant.json first' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '9px 14px', margin: '0 6px', borderRadius: 7,
@@ -179,7 +179,6 @@ function Shell() {
   const { T } = useTheme()
   const [screen, setScreen]         = useState('import')
   const [collapsed, setCollapsed]   = useState(false)
-  const [rows, setRows]             = useState([])
   const [plantLoaded, setPlantLoaded] = useState(false)
   const [visited, setVisited]       = useState(() => new Set(['import']))
 
@@ -188,7 +187,7 @@ function Shell() {
     setVisited(v => { const n = new Set(v); n.add(key); return n })
   }
 
-  const dataLoaded = plantLoaded || rows.length > 0
+  const dataLoaded = plantLoaded
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: T.base }}>
@@ -200,8 +199,8 @@ function Shell() {
         xlsxLoaded={dataLoaded}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onXlsxLoaded={setRows} onPlantLoaded={setPlantLoaded} /></div>}
-        {visited.has('resolve') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'resolve' ? 'block' : 'none' }}><Screen3Resolve onNavigate={navigate} rows={rows} /></div>}
+        {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onPlantLoaded={setPlantLoaded} /></div>}
+        {visited.has('resolve') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'resolve' ? 'block' : 'none' }}><Screen3Resolve onNavigate={navigate} /></div>}
         {visited.has('io-list') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-list' ? 'block' : 'none' }}><Screen3IOList  onNavigate={navigate} /></div>}
         {visited.has('config')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'  ? 'block' : 'none' }}><Screen4Config  onNavigate={navigate} /></div>}
         {visited.has('doc-gen') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'doc-gen' ? 'block' : 'none' }}><Screen5DocGen  onNavigate={navigate} /></div>}

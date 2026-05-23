@@ -287,7 +287,7 @@ export default function Screen3IOList({ onNavigate }) {
       )}
 
       {tab === 'designer' && (
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minHeight: 0 }}>
 
       {/* ── Designer header ── */}
       <div style={{ padding: '12px 20px', borderBottom: `1px solid ${T.border}`,
@@ -354,7 +354,7 @@ export default function Screen3IOList({ onNavigate }) {
       )}
 
       {data && (
-        <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
 
           {/* ── Unassigned panel ── */}
           <div style={{ width: 256, flexShrink: 0, borderRight: `1px solid ${T.border}`,
