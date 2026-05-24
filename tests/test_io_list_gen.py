@@ -45,27 +45,37 @@ def test_row_count(out_xlsx):
     ws = wb["PLC_TAGS"]
     data_rows = sum(1 for _ in ws.iter_rows(min_row=2, values_only=True))
     wb.close()
-    assert data_rows == 11  # matches plant_example.json signal count
+    assert data_rows == 14  # 11 signals + 3 IO-type section header rows (DI, DO, AI)
 
 
 def test_cpu_column_empty(out_xlsx):
-    """CPU column must be empty — CPU is assigned in IO list phase, not plant.json."""
+    """CPU column must be empty on data rows — CPU is assigned in IO list phase, not plant.json."""
     wb = openpyxl.load_workbook(out_xlsx, read_only=True)
     ws = wb["PLC_TAGS"]
     headers = [cell.value for cell in next(ws.iter_rows(max_row=1, values_only=False))]
     cpu_col = headers.index("CPU") + 1
-    cpu_values = [row[cpu_col - 1] for row in ws.iter_rows(min_row=2, values_only=True)]
+    io_type_col = headers.index("IO_Type") + 1
+    # Skip section header rows (IO_Type empty) — they write the section label into col 1
+    cpu_values = [
+        row[cpu_col - 1] for row in ws.iter_rows(min_row=2, values_only=True)
+        if row[io_type_col - 1]
+    ]
     wb.close()
     assert all(v is None or v == "" for v in cpu_values)
 
 
 def test_address_column_empty(out_xlsx):
-    """Address column must be empty — addresses are assigned in IO list phase, not plant.json."""
+    """Address column must be empty on data rows — addresses are assigned in IO list phase."""
     wb = openpyxl.load_workbook(out_xlsx, read_only=True)
     ws = wb["PLC_TAGS"]
     headers = [cell.value for cell in next(ws.iter_rows(max_row=1, values_only=False))]
     addr_col = headers.index("Address") + 1
-    addr_values = [row[addr_col - 1] for row in ws.iter_rows(min_row=2, values_only=True)]
+    io_type_col = headers.index("IO_Type") + 1
+    # Skip section header rows
+    addr_values = [
+        row[addr_col - 1] for row in ws.iter_rows(min_row=2, values_only=True)
+        if row[io_type_col - 1]
+    ]
     wb.close()
     assert all(v is None or v == "" for v in addr_values)
 
@@ -162,4 +172,4 @@ def test_csv_output():
     assert "Tag_Name" in reader.fieldnames
     assert "Address" in reader.fieldnames
     assert "JB" not in reader.fieldnames
-    assert len(rows) == 11
+    assert len(rows) == 14  # 11 signals + 3 IO-type section separator rows (DI, DO, AI)
