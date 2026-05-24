@@ -64,7 +64,10 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
   const [sigModal, setSigModal]   = useState(null)
   const [filter, setFilter]       = useState({ area: '', udt: '', status: '' })
   const [sort, setSort]           = useState({ col: null, dir: 'asc' })
-  const [openAreas, setOpenAreas] = useState(new Set())
+  const [openAreas, setOpenAreas]               = useState(new Set())
+  const [areaDescriptions, setAreaDescriptions] = useState({})
+  const [deviceDescriptions, setDeviceDescriptions] = useState({})
+  const [search, setSearch]                     = useState('')
 
   useEffect(() => {
     if (!plantLoaded) return
@@ -72,10 +75,41 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
     Promise.all([
       get('/devices'),
       get('/manifest/udts').catch(() => ({})),
-    ]).then(([devs, udts]) => {
+      get('/plant').catch(() => null),
+    ]).then(([devs, udts, plant]) => {
       setDevices(devs)
       setUdtMap(udts)
       setOpenAreas(new Set(devs.map(areaOf)))
+      if (plant) {
+        const areas = plant.project?.areas || []
+        const deviceCount = areas.reduce((s, a) => s + (a.devices?.length || 0), 0)
+        const signalCount = areas.reduce((s, a) =>
+          s + (a.devices || []).reduce((ss, d) =>
+            ss + (d.signals?.length || 0) +
+            (d.child_devices || []).reduce((sss, c) => sss + (c.signals?.length || 0), 0), 0), 0)
+        setPlantData(pd => pd ?? {
+          project_name: plant.project?.name || '',
+          area_count:   areas.length,
+          device_count: deviceCount,
+          signal_count: signalCount,
+        })
+        const descMap = {}
+        const devDescMap = {}
+        for (const area of areas) {
+          const areaName = area.name ?? ''
+          descMap[areaName] = area.description || ''
+          for (const dev of area.devices || []) {
+            const key = areaName ? `${areaName}.${dev.tag}` : dev.tag
+            devDescMap[key] = dev.description || ''
+            for (const child of dev.child_devices || []) {
+              const childKey = areaName ? `${areaName}.${child.tag}` : child.tag
+              devDescMap[childKey] = child.description || ''
+            }
+          }
+        }
+        setAreaDescriptions(descMap)
+        setDeviceDescriptions(devDescMap)
+      }
     }).finally(() => setLoading(false))
   }, [plantLoaded])
 
@@ -108,6 +142,17 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
     const areaOrder = [...new Set(devices.map(areaOf))]
 
     let filtered = devices
+    if (search.trim()) {
+      const q = search.trim().toLowerCase()
+      filtered = filtered.filter(d =>
+        d.tag?.toLowerCase().includes(q) ||
+        (deviceDescriptions[d.path] || d.description || '').toLowerCase().includes(q) ||
+        areaOf(d).toLowerCase().includes(q) ||
+        (areaDescriptions[areaOf(d)] || '').toLowerCase().includes(q) ||
+        deviceTypeLabel(d.udt).toLowerCase().includes(q) ||
+        (d.udt || '').toLowerCase().includes(q)
+      )
+    }
     if (filter.udt    !== '') filtered = filtered.filter(d => d.udt === filter.udt)
     if (filter.status !== '') filtered = filtered.filter(d => d.status === filter.status)
 
@@ -133,7 +178,7 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
       .map(area => ({ area, devices: groupMap.get(area) }))
       .filter(g => g.devices.length > 0)
       .filter(g => filter.area === '' || g.area === filter.area)
-  }, [devices, filter, sort])
+  }, [devices, filter, sort, search, deviceDescriptions])
 
   const getExpected = useCallback(
     (udt) => udt ? countManifestSignals(udt, udtMap) : null,
@@ -207,19 +252,14 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
     whiteSpace: 'nowrap', cursor: col !== null ? 'pointer' : 'default', userSelect: 'none',
   })
 
-  const filterCellStyle = {
-    padding: '3px 14px 5px', background: T.base,
-    borderBottom: `1px solid ${T.border}`,
-  }
-
   const filterSelectStyle = (active) => ({
     background: T.elevated,
-    border: `1px solid ${T.border}`,
-    borderRadius: 3,
+    border: `1px solid ${active ? T.accent : T.border}`,
+    borderRadius: 6,
     color: active ? T.textPrimary : T.textMuted,
-    fontSize: 10, fontFamily: 'inherit',
-    padding: '2px 6px', cursor: 'pointer', outline: 'none',
-    width: '100%',
+    fontSize: 12, fontFamily: 'inherit',
+    padding: '6px 10px', cursor: 'pointer', outline: 'none',
+    height: 32,
   })
 
   if (!plantLoaded) return (
@@ -346,6 +386,53 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
         </div>
       )}
 
+      {/* Filter + search bar */}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
+          <Icon name="search" size={13} color={T.textMuted}
+                style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search devices…"
+            style={{
+              width: '100%', boxSizing: 'border-box',
+              paddingLeft: 32, paddingRight: 10, height: 32,
+              background: T.elevated, border: `1px solid ${search ? T.accent : T.border}`,
+              borderRadius: 6, color: T.textPrimary, fontSize: 12,
+              fontFamily: 'inherit', outline: 'none',
+            }}
+          />
+        </div>
+        <select value={filter.area} onChange={e => setFilter(f => ({ ...f, area: e.target.value }))}
+                style={filterSelectStyle(filter.area !== '')}>
+          <option value="">All areas</option>
+          {areaOptions.map(a => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <select value={filter.udt} onChange={e => setFilter(f => ({ ...f, udt: e.target.value }))}
+                style={filterSelectStyle(filter.udt !== '')}>
+          <option value="">All device types</option>
+          {udtOptions.map(u => <option key={u} value={u}>{deviceTypeLabel(u)}</option>)}
+        </select>
+        <select value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}
+                style={filterSelectStyle(filter.status !== '')}>
+          <option value="">All statuses</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Ambiguous">Ambiguous</option>
+          <option value="Unresolved">Unresolved</option>
+        </select>
+        {(search || filter.area || filter.udt || filter.status) && (
+          <button
+            onClick={() => { setSearch(''); setFilter({ area: '', udt: '', status: '' }) }}
+            style={{ height: 32, padding: '0 10px', background: 'none',
+                     border: `1px solid ${T.border}`, borderRadius: 6,
+                     color: T.textMuted, fontSize: 12, fontFamily: 'inherit',
+                     cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            ✕ Clear
+          </button>
+        )}
+      </div>
+
       <Card style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ overflowY: 'auto', flex: 1 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -363,45 +450,6 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
                 </th>
                 <th style={{ ...sortThStyle(null), cursor: 'default', width: 140 }}>Status</th>
                 <th style={{ ...sortThStyle(null), cursor: 'default', width: 160 }}>Action</th>
-              </tr>
-              <tr>
-                <td style={filterCellStyle}>
-                  <select
-                    value={filter.area}
-                    onChange={e => setFilter(f => ({ ...f, area: e.target.value }))}
-                    style={filterSelectStyle(filter.area !== '')}
-                  >
-                    <option value="">All areas</option>
-                    {areaOptions.map(a => <option key={a} value={a}>{a}</option>)}
-                  </select>
-                </td>
-                <td style={filterCellStyle} />
-                <td style={filterCellStyle}>
-                  <select
-                    value={filter.udt}
-                    onChange={e => setFilter(f => ({ ...f, udt: e.target.value }))}
-                    style={filterSelectStyle(filter.udt !== '')}
-                  >
-                    <option value="">All device types</option>
-                    {udtOptions.map(u => (
-                      <option key={u} value={u}>{deviceTypeLabel(u)}</option>
-                    ))}
-                  </select>
-                </td>
-                <td style={filterCellStyle} />
-                <td style={filterCellStyle}>
-                  <select
-                    value={filter.status}
-                    onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}
-                    style={filterSelectStyle(filter.status !== '')}
-                  >
-                    <option value="">All statuses</option>
-                    <option value="Resolved">Resolved</option>
-                    <option value="Ambiguous">Ambiguous</option>
-                    <option value="Unresolved">Unresolved</option>
-                  </select>
-                </td>
-                <td style={filterCellStyle} />
               </tr>
             </thead>
             <tbody>
@@ -432,9 +480,12 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
                                            letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                               {area || 'Root'}
                             </span>
-                            <span style={{ fontSize: 11, color: T.textMuted }}>
-                              {groupDevices.length} device{groupDevices.length !== 1 ? 's' : ''}
-                            </span>
+                            {areaDescriptions[area] && (
+                              <span style={{ fontSize: 11, fontWeight: 400, color: T.textSecondary,
+                                             textTransform: 'none', letterSpacing: 0 }}>
+                                — {areaDescriptions[area]}
+                              </span>
+                            )}
                           </div>
                           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                             {grpResolved > 0 && (
@@ -482,10 +533,11 @@ export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded })
                                 </span>
                             }
                           </Td>
-                          <td style={{ padding: '9px 14px', fontSize: 12, color: d.description ? T.textSecondary : T.textMuted,
+                          <td style={{ padding: '9px 14px', fontSize: 12,
+                                       color: (deviceDescriptions[d.path] || d.description) ? T.textSecondary : T.textMuted,
                                        borderBottom: `1px solid ${T.borderSubtle}`, overflow: 'hidden',
                                        textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 0 }}>
-                            {d.description || ''}
+                            {deviceDescriptions[d.path] || d.description || ''}
                           </td>
                           <Td>
                             {isEditing || d.status === 'Unresolved' ? (() => {
