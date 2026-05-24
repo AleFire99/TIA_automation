@@ -1,4 +1,5 @@
 generated/
+demo/output/
 app/static/
 frontend/node_modules/
 frontend/dist/

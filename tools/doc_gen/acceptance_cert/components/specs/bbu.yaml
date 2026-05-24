@@ -1,0 +1,113 @@
+component_id: bbu
+title_en: "Bulk Bag Unloader {instance_id}"
+title_it: "Svuota Sacco {instance_id}"
+
+params:
+  - name: instance_id
+    default: "SB1"
+    description: Instance label, e.g. SB1, SB2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .SB1
+  - name: psl
+    default: "PSL01"
+    description: Line pressure switch tag — set "" to omit
+  - name: pic_fluid
+    default: "PIC01"
+    description: Fluidification pressure regulator tag — set "" to omit
+  - name: solenoid
+    default: "XY01"
+    description: Fluidification solenoid valve tag — set "" to omit
+  - name: pt
+    default: "PT01"
+    description: Fluidification pressure transmitter tag — set "" to omit
+  - name: pic_valves
+    default: "PIC03"
+    description: Butterfly valve pressure regulator tag — set "" to omit when no butterfly valves
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: L'installazione di tutti i componenti meccanici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: L'installazione di tutti i componenti elettrici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all pneumatic parts has been done correctly
+      text_it: L'installazione di tutti i componenti pneumatici risulta effettuata correttamente
+    - type: check
+      text_en: "{psl}{tag_prefix} — Line pressure switch operates correctly"
+      text_it: "{psl}{tag_prefix} — L'interruttore di pressione linea funziona correttamente"
+      tag: "{psl}{tag_prefix}"
+    - type: check
+      text_en: "{pic_fluid}{tag_prefix} — Fluidification pressure regulator installed correctly"
+      text_it: "{pic_fluid}{tag_prefix} — Il regolatore di pressione fluidificazione installato correttamente"
+      tag: "{pic_fluid}{tag_prefix}"
+    - type: check
+      text_en: "{solenoid}{tag_prefix} — Fluidification solenoid valve operates correctly"
+      text_it: "{solenoid}{tag_prefix} — L'elettrovalvola di fluidificazione funziona correttamente"
+      tag: "{solenoid}{tag_prefix}"
+    - type: check
+      text_en: "{pt}{tag_prefix} — Fluidification pressure transmitter installed correctly"
+      text_it: "{pt}{tag_prefix} — Il trasmettitore di pressione fluidificazione installato correttamente"
+      tag: "{pt}{tag_prefix}"
+    - type: check
+      text_en: "{pic_valves}{tag_prefix} — Butterfly valves pressure regulator installed correctly"
+      text_it: "{pic_valves}{tag_prefix} — Il regolatore di pressione valvole a farfalla installato correttamente"
+      tag: "{pic_valves}{tag_prefix}"
+
+presetting:
+  rows:
+    - type: setting
+      text_en: "{pic_fluid}{tag_prefix} — Fluidification air pressure regulator setpoint"
+      text_it: "{pic_fluid}{tag_prefix} — Setpoint regolatore pressione aria fluidificazione"
+      tag: "{pic_fluid}{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "{pic_valves}{tag_prefix} — Butterfly valves pressure regulator setpoint"
+      text_it: "{pic_valves}{tag_prefix} — Setpoint regolatore pressione valvole a farfalla"
+      tag: "{pic_valves}{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+
+software:
+  rows:
+    - type: setting
+      text_en: "{psl}{tag_prefix} — Fluidification pressure switch setpoint"
+      text_it: "{psl}{tag_prefix} — Setpoint interruttore di pressione fluidificazione"
+      tag: "{psl}{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "{pt}{tag_prefix} — Fluidification pressure threshold"
+      text_it: "{pt}{tag_prefix} — Soglia pressione fluidificazione"
+      tag: "{pt}{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Empty line timeout"
+      text_it: "Timeout linea vuota"
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: "Transport initialization timeout"
+      text_it: "Timeout inizializzazione trasporto"
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: "Cleaning timeout"
+      text_it: "Timeout pulizia"
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+
+performance:
+  rows: []

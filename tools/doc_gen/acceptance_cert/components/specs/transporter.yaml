@@ -1,0 +1,470 @@
+component_id: transporter
+title_en: "Transporter {instance_id}"
+title_it: ""
+params:
+  - name: instance_id
+    default: "T1"
+    description: Instance label, e.g. T1, T2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .T1
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical devices has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all pneumatic devices has been done correctly
+      text_it: ""
+    - type: separator
+    - type: subsection
+      title_en: Transporter set-up
+      title_it: ""
+    - type: separator
+    - type: check
+      text_en: Silo discharge valve installed and working correctly
+      text_it: ""
+      tag: "XV01.S{tag_prefix}"
+    - type: check
+      text_en: Transporter inlet valve installed and working correctly
+      text_it: ""
+      tag: "XV01{tag_prefix}"
+    - type: check
+      text_en: Transporter vent valve installed and working correctly
+      text_it: ""
+      tag: "XV02{tag_prefix}"
+    - type: check
+      text_en: High level switch installed and working correctly
+      text_it: ""
+      tag: "LSH01{tag_prefix}"
+    - type: check
+      text_en: High level switch installed and working correctly
+      text_it: ""
+      tag: "LSH02{tag_prefix}"
+
+presetting:
+  rows:
+    - type: subsection
+      title_en: Transporter set-up
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: "Top air control"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet high 1"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet high 2"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet medium 1"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet medium 2"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet low 1"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-jet low 2"
+      text_it: ""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Low pressure transporter 4\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Low pressure transporter 6\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "High pressure transporter 4\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "High pressure transporter 6\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "High high pressure transporter 4\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "High high pressure transporter 6\""
+      text_it: ""
+      tag: "PT01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Transport pressure 4\""
+      text_it: ""
+      tag: "PCV04{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Transport pressure 6\""
+      text_it: ""
+      tag: "PCV04{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Unblock pressure 4\""
+      text_it: ""
+      tag: "PCV04{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Unblock pressure 6\""
+      text_it: ""
+      tag: "PCV04{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Pressure regulator pinch valves
+      text_it: ""
+      tag: "PIC01{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Pressure switch pinch valve 4\""
+      text_it: ""
+      tag: "PSH02{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Pressure switch pinch valve 6\""
+      text_it: ""
+      tag: "PSH03{tag_prefix}"
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: "Air-assist 4\" line"
+      text_it: ""
+      tag: "AA-00.L4\""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+    - type: setting
+      text_en: "Air-assist 6\" line"
+      text_it: ""
+      tag: "AA-00.L6\""
+      preset_value: ""
+      preset_unit: Turns
+      onfield_unit: Turns
+
+software:
+  rows:
+    - type: setting
+      text_en: Delay open inlet
+      text_it: ""
+      preset_value: "3.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Loading time
+      text_it: ""
+      preset_value: "61.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Alarm loading time
+      text_it: ""
+      preset_value: "60.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Delay close inlet
+      text_it: ""
+      preset_value: "3.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Delay start conveying
+      text_it: ""
+      preset_value: "2.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Alarm pressurizing time
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Alarm conveying time
+      text_it: ""
+      preset_value: "320.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Purging time
+      text_it: ""
+      preset_value: "15.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Alarm purging time
+      text_it: ""
+      preset_value: "320.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Cleaning time
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Depressurization time
+      text_it: ""
+      preset_value: "5.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Alarm depressurization time
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: sec
+
+performance:
+  rows:
+    - type: subsection
+      title_en: Conveying test 1
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Pressure setting transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Back pressure transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Loading Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Conveying Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Cycle Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Number of cycles per hour
+      text_it: ""
+      preset_value: ""
+      preset_unit: "N°/h"
+      onfield_unit: "N°/h"
+    - type: setting
+      text_en: Bulk Density
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./dm³"
+      onfield_unit: "Kg./dm³"
+    - type: setting
+      text_en: Batch Loaded
+      text_it: ""
+      preset_value: ""
+      preset_unit: Kg
+      onfield_unit: Kg
+    - type: setting
+      text_en: Contractual System capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg
+    - type: setting
+      text_en: Effective system capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg
+    - type: separator
+    - type: subsection
+      title_en: Conveying test 2
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Pressure setting transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Back pressure transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Loading Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Conveying Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Cycle Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Number of cycles per hour
+      text_it: ""
+      preset_value: ""
+      preset_unit: "N°/h"
+      onfield_unit: "N°/h"
+    - type: setting
+      text_en: Bulk Density
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./dm³"
+      onfield_unit: "Kg./dm³"
+    - type: setting
+      text_en: Batch Loaded
+      text_it: ""
+      preset_value: ""
+      preset_unit: Kg
+      onfield_unit: Kg
+    - type: setting
+      text_en: Contractual System capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg
+    - type: setting
+      text_en: Effective system capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg
+    - type: separator
+    - type: subsection
+      title_en: Conveying test 3
+      title_it: ""
+    - type: separator
+    - type: setting
+      text_en: Pressure setting transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Back pressure transport vessel
+      text_it: ""
+      preset_value: ""
+      preset_unit: bar
+      onfield_unit: bar
+    - type: setting
+      text_en: Loading Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Conveying Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Cycle Time
+      text_it: ""
+      preset_value: ""
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Number of cycles per hour
+      text_it: ""
+      preset_value: ""
+      preset_unit: "N°/h"
+      onfield_unit: "N°/h"
+    - type: setting
+      text_en: Bulk Density
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./dm³"
+      onfield_unit: "Kg./dm³"
+    - type: setting
+      text_en: Batch Loaded
+      text_it: ""
+      preset_value: ""
+      preset_unit: Kg
+      onfield_unit: Kg
+    - type: setting
+      text_en: Contractual System capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg
+    - type: setting
+      text_en: Effective system capacity
+      text_it: ""
+      preset_value: ""
+      preset_unit: "Kg./h"
+      onfield_unit: Kg

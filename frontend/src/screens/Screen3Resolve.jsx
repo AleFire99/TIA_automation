@@ -10,7 +10,7 @@ import { Th, Td } from '../components/Table'
 
 const TYPE_COLOR = { DI: '#C41400', DO: '#7c5cfc', AI: '#D97706', AO: '#16A34A' }
 
-export default function Screen3Resolve({ onNavigate, rows }) {
+export default function Screen3Resolve({ onNavigate }) {
   const { T } = useTheme()
   const [devices, setDevices] = useState([])
   const [udtMap, setUdtMap]   = useState({})
@@ -30,15 +30,6 @@ export default function Screen3Resolve({ onNavigate, rows }) {
   }, [])
 
   const udtNames = Object.keys(udtMap)
-
-  const signalsFor = (path) => {
-    if (!rows?.length) return []
-    // top device name = last segment of "Area.Dev" path, same as instance.split('.')[0]
-    const topDev = path.split('.').pop()
-    return rows
-      .filter(r => r.instance && r.instance.split('.')[0] === topDev)
-      .map(r => ({ type: r.io_type, addr: r.address, tag: r.tag_name, comment: r.comment }))
-  }
 
   const startEdit = (d) => {
     setEditing(d.idx)
@@ -198,12 +189,12 @@ export default function Screen3Resolve({ onNavigate, rows }) {
                     {/* Signals count — opens modal */}
                     <Td mono right>
                       {(() => {
-                        const sigs = signalsFor(d.path)
+                        const sigs = d.signals || []
                         const mismatch = d.sigs > 0 && sigs.length === 0
                         return (
                           <button
                             onClick={() => setSigModal({ device: d, signals: sigs, mismatch })}
-                            title={mismatch ? `Backend reports ${d.sigs} signal(s) but none resolved in frontend — check instance path` : undefined}
+                            title={mismatch ? `${d.sigs} signal(s) reported but none resolved — check instance path` : undefined}
                             style={{ background: mismatch ? 'rgba(220,38,38,0.12)' : T.accentDim,
                                      border: mismatch ? '1px solid rgba(220,38,38,0.4)' : 'none',
                                      borderRadius: 4,
@@ -328,12 +319,12 @@ export default function Screen3Resolve({ onNavigate, rows }) {
                           <Td>
                             <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
                                            fontWeight: 700,
-                                           color: TYPE_COLOR[s.type] || T.textSecondary }}>
-                              {s.type}
+                                           color: TYPE_COLOR[s.io_type] || T.textSecondary }}>
+                              {s.io_type}
                             </span>
                           </Td>
-                          <Td mono>{s.addr}</Td>
-                          <Td mono>{s.tag}</Td>
+                          <Td mono>{s.address}</Td>
+                          <Td mono>{s.tag_name}</Td>
                           <Td muted>{s.comment}</Td>
                         </tr>
                       ))}

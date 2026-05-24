@@ -1,0 +1,57 @@
+component_id: pinch_valve
+title_en: "Pinch Valve {instance_id}"
+title_it: "Valvola a manicotto {instance_id}"
+params:
+  - name: instance_id
+    default: "XV1"
+    description: Instance label, e.g. XV1, XV2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .XV1
+  - name: switch_pressure
+    default: "5.0"
+    description: Low pressure switch setpoint (bar) — confirms valve is inflated
+    unit: bar
+  - name: actuator_timeout
+    default: "2.0"
+    description: Max time for valve to reach open/close position before alarm
+    unit: sec
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: L'installazione di tutti i componenti meccanici risulta effettuata correttamente
+    - type: check
+      text_en: Installation of all pneumatic parts has been done correctly
+      text_it: L'installazione di tutti i componenti pneumatici risulta effettuata correttamente
+    - type: check
+      text_en: "XY01{tag_prefix} — Inflation solenoid valve operates correctly"
+      text_it: "XY01{tag_prefix} — Elettrovalvola di gonfiaggio funziona correttamente"
+      tag: "XY01{tag_prefix}"
+    - type: check
+      text_en: "PSL01{tag_prefix} — Low pressure switch (inflation confirmed) operates correctly"
+      text_it: "PSL01{tag_prefix} — Pressostato di bassa pressione (gonfiaggio confermato) funziona correttamente"
+      tag: "PSL01{tag_prefix}"
+
+presetting:
+  rows:
+    - type: setting
+      text_en: "PSL01{tag_prefix} — Inflation pressure switch setpoint"
+      text_it: "PSL01{tag_prefix} — Setpoint pressostato di gonfiaggio"
+      tag: "PSL01{tag_prefix}"
+      preset_value: "{switch_pressure}"
+      preset_unit: bar
+      onfield_unit: bar
+
+software:
+  rows:
+    - type: setting
+      text_en: "Actuator timeout — alarm if valve does not reach target position"
+      text_it: "Timeout attuatore — allarme se la valvola non raggiunge la posizione richiesta"
+      preset_value: "{actuator_timeout}"
+      preset_unit: sec
+      onfield_unit: sec
+
+performance:
+  rows: []

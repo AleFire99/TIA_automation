@@ -17,16 +17,20 @@ class ErrorBoundary extends Component {
   }
 }
 import Icon from './components/Icon'
-import Screen2Import from './screens/Screen2Import'
+import Screen2Import  from './screens/Screen2Import'
 import Screen3Resolve from './screens/Screen3Resolve'
-import Screen4Config from './screens/Screen4Config'
-import Screen5Run    from './screens/Screen5Run'
+import Screen3IOList  from './screens/Screen3IOList'
+import Screen4Config  from './screens/Screen4Config'
+import Screen5DocGen  from './screens/Screen5DocGen'
+import Screen5Run     from './screens/Screen5Run'
 
 const NAV = [
-  { key: 'import',  label: 'IO List',       icon: 'table',    step: 1 },
-  { key: 'resolve', label: 'Resolve',       icon: 'cpu',      step: 2 },
-  { key: 'config',  label: 'Configure',     icon: 'settings', step: 3 },
-  { key: 'run',     label: 'Run',           icon: 'play',     step: 4 },
+  { key: 'import',  label: 'Upload',    icon: 'table',    step: 1 },
+  { key: 'resolve', label: 'Review',    icon: 'cpu',      step: 2 },
+  { key: 'io-list', label: 'IO List',   icon: 'download', step: 3 },
+  { key: 'config',  label: 'Configure', icon: 'settings', step: 4 },
+  { key: 'doc-gen', label: 'Documents', icon: 'file',     step: 5 },
+  { key: 'run',     label: 'Run',       icon: 'play',     step: 6 },
 ]
 
 function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
@@ -118,7 +122,7 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
               onMouseEnter={() => !locked && setHov(item.key)}
               onMouseLeave={() => setHov(null)}
               onClick={() => !locked && onNavigate(item.key)}
-              title={locked ? 'Upload an IO list first' : undefined}
+              title={locked ? 'Upload plant.json first' : undefined}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '9px 14px', margin: '0 6px', borderRadius: 7,
@@ -173,15 +177,17 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
 
 function Shell() {
   const { T } = useTheme()
-  const [screen, setScreen]       = useState('import')
-  const [collapsed, setCollapsed] = useState(false)
-  const [rows, setRows]           = useState([])
-  const [visited, setVisited]     = useState(() => new Set(['import']))
+  const [screen, setScreen]         = useState('import')
+  const [collapsed, setCollapsed]   = useState(false)
+  const [plantLoaded, setPlantLoaded] = useState(false)
+  const [visited, setVisited]       = useState(() => new Set(['import']))
 
   const navigate = (key) => {
     setScreen(key)
     setVisited(v => { const n = new Set(v); n.add(key); return n })
   }
+
+  const dataLoaded = plantLoaded
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: T.base }}>
@@ -190,12 +196,14 @@ function Shell() {
         onNavigate={navigate}
         collapsed={collapsed}
         onToggle={() => setCollapsed(c => !c)}
-        xlsxLoaded={rows.length > 0}
+        xlsxLoaded={dataLoaded}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onXlsxLoaded={setRows} /></div>}
-        {visited.has('resolve') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'resolve' ? 'block' : 'none' }}><Screen3Resolve onNavigate={navigate} rows={rows} /></div>}
+        {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onPlantLoaded={setPlantLoaded} /></div>}
+        {visited.has('resolve') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'resolve' ? 'block' : 'none' }}><Screen3Resolve onNavigate={navigate} /></div>}
+        {visited.has('io-list') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-list' ? 'block' : 'none' }}><Screen3IOList  onNavigate={navigate} /></div>}
         {visited.has('config')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'  ? 'block' : 'none' }}><Screen4Config  onNavigate={navigate} /></div>}
+        {visited.has('doc-gen') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'doc-gen' ? 'block' : 'none' }}><Screen5DocGen  onNavigate={navigate} /></div>}
         {visited.has('run')     && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'     ? 'block' : 'none' }}><Screen5Run     onNavigate={navigate} /></div>}
       </main>
     </div>

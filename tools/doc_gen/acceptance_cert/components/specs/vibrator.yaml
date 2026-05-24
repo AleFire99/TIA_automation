@@ -1,0 +1,64 @@
+component_id: vibrator
+title_en: "Vibrator {instance_id}"
+title_it: ""
+params:
+  - name: instance_id
+    default: "VB1"
+    description: Instance label, e.g. VB1, VB2
+  - name: tag_prefix
+    default: ""
+    description: Instrument tag suffix, e.g. .VB1
+
+hardware:
+  rows:
+    - type: check
+      text_en: Installation of all mechanical parts has been done correctly
+      text_it: ""
+    - type: check
+      text_en: Installation of all electrical parts has been done correctly
+      text_it: ""
+
+presetting:
+  rows:
+    - type: setting
+      text_en: Flow regulator vibrator
+      text_it: ""
+      preset_value: "1.0"
+      preset_unit: Turns
+      onfield_unit: Turns
+
+software:
+  rows:
+    - type: setting
+      text_en: Start vibrator
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Stop vibrator
+      text_it: ""
+      preset_value: "600.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Vibrator on time
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: Vibrator off time
+      text_it: ""
+      preset_value: "10.0"
+      preset_unit: sec
+      onfield_unit: sec
+    - type: setting
+      text_en: High speed blower after vibrating
+      text_it: ""
+      preset_value: "30.0"
+      preset_unit: sec
+      onfield_unit: sec
+
+performance:
+  rows: []

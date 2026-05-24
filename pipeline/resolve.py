@@ -140,7 +140,7 @@ def detect_device_udts(
             if len(parts) >= 2 and parts[0] == top_dev:
                 child_names.add(parts[1])
 
-        sig = field_names if field_names else frozenset(child_names)
+        sig = field_names | frozenset(child_names)
         if sig and sig in sig_lookup:
             result[key] = sig_lookup[sig]
         else:

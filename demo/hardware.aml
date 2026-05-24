@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Demo hardware configuration — ET 200SP station
+  DI: 16  DO: 16  AI: 4  AO: 4
+
+  Modules:
+    Slot 0: CPU 1512SP-1 PN  (CPU)
+    Slot 1: DI 16x24VDC HF   (16 digital inputs)
+    Slot 2: DQ 16x24VDC/0.5A (16 digital outputs)
+    Slot 3: AI 4xI 2-wire ST  (4 analog inputs)
+    Slot 4: AQ 4xU/I ST       (4 analog outputs)
+-->
+<CAEXFile FileName="hardware.aml" SchemaVersion="2.15"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="CAEX_ClassModel_V2.15.xsd">
+  <AdditionalInformation>
+    <WriterHeader>
+      <WriterName>tia-automation demo</WriterName>
+      <WriterVersion>1.0.0</WriterVersion>
+    </WriterHeader>
+  </AdditionalInformation>
+
+  <InstanceHierarchy Name="Demo_Project">
+
+    <!-- ET 200SP Station -->
+    <InternalElement Name="ET 200SP" ID="ie-station-1">
+      <Attribute Name="TypeIdentifier"><Value>System:Device.ET200SP</Value></Attribute>
+
+      <!-- Rack -->
+      <InternalElement Name="RACK" ID="ie-rack-1">
+        <Attribute Name="TypeIdentifier"><Value>System:Rack.ET200SP_BaseUnit</Value></Attribute>
+
+        <!-- CPU slot 0 -->
+        <InternalElement Name="ET 200SP" ID="ie-cpu-1">
+          <Attribute Name="DeviceItemType"><Value>CPU</Value></Attribute>
+          <Attribute Name="TypeName"><Value>CPU 1512SP-1 PN</Value></Attribute>
+          <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 512-1DK01-0AB0</Value></Attribute>
+          <Attribute Name="PositionNumber"><Value>0</Value></Attribute>
+          <!-- Network interface for IP extraction -->
+          <InternalElement Name="PROFINET_Interface" ID="ie-pn-1">
+            <Attribute Name="NetworkAddress"><Value>192.168.0.1</Value></Attribute>
+          </InternalElement>
+        </InternalElement>
+
+        <!-- Slot 1: DI 16xDC24V HF -->
+        <InternalElement Name="DI_16" ID="ie-di-1">
+          <Attribute Name="DeviceItemType"><Value>Module</Value></Attribute>
+          <Attribute Name="TypeName"><Value>DI 16x24VDC HF</Value></Attribute>
+          <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 131-6BH01-0BA0</Value></Attribute>
+          <Attribute Name="PositionNumber"><Value>1</Value></Attribute>
+          <InternalElement Name="DIChannels" ID="ie-di-ch-1">
+            <Attribute Name="BuiltIn"><Value>true</Value></Attribute>
+            <ExternalInterface Name="DI_0"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_1"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_2"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_3"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_4"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_5"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_6"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_7"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_8"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_9"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_10" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_11" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_12" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_13" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_14" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DI_15" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+          </InternalElement>
+        </InternalElement>
+
+        <!-- Slot 2: DQ 16xDC24V/0.5A HF -->
+        <InternalElement Name="DQ_16" ID="ie-do-1">
+          <Attribute Name="DeviceItemType"><Value>Module</Value></Attribute>
+          <Attribute Name="TypeName"><Value>DQ 16x24VDC/0.5A HF</Value></Attribute>
+          <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 132-6BH01-0BA0</Value></Attribute>
+          <Attribute Name="PositionNumber"><Value>2</Value></Attribute>
+          <InternalElement Name="DQChannels" ID="ie-do-ch-1">
+            <Attribute Name="BuiltIn"><Value>true</Value></Attribute>
+            <ExternalInterface Name="DQ_0"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_1"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_2"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_3"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_4"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_5"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_6"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_7"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_8"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_9"  RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_10" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_11" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_12" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_13" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_14" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="DQ_15" RefBaseClassPath="DigitalChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Digital</Value></Attribute></ExternalInterface>
+          </InternalElement>
+        </InternalElement>
+
+        <!-- Slot 3: AI 4xI 2-wire ST -->
+        <InternalElement Name="AI_4" ID="ie-ai-1">
+          <Attribute Name="DeviceItemType"><Value>Module</Value></Attribute>
+          <Attribute Name="TypeName"><Value>AI 4xI 2-wire ST</Value></Attribute>
+          <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 134-6GB00-0BA1</Value></Attribute>
+          <Attribute Name="PositionNumber"><Value>3</Value></Attribute>
+          <InternalElement Name="AIChannels" ID="ie-ai-ch-1">
+            <Attribute Name="BuiltIn"><Value>true</Value></Attribute>
+            <ExternalInterface Name="AI_0" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AI_1" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AI_2" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AI_3" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Input</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+          </InternalElement>
+        </InternalElement>
+
+        <!-- Slot 4: AQ 4xU/I ST -->
+        <InternalElement Name="AQ_4" ID="ie-ao-1">
+          <Attribute Name="DeviceItemType"><Value>Module</Value></Attribute>
+          <Attribute Name="TypeName"><Value>AQ 4xU/I ST</Value></Attribute>
+          <Attribute Name="TypeIdentifier"><Value>OrderNumber:6ES7 135-6GB00-0BA1</Value></Attribute>
+          <Attribute Name="PositionNumber"><Value>4</Value></Attribute>
+          <InternalElement Name="AQChannels" ID="ie-ao-ch-1">
+            <Attribute Name="BuiltIn"><Value>true</Value></Attribute>
+            <ExternalInterface Name="AQ_0" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AQ_1" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AQ_2" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+            <ExternalInterface Name="AQ_3" RefBaseClassPath="AnalogChannel"><Attribute Name="IoType"><Value>Output</Value></Attribute><Attribute Name="Type"><Value>Analog</Value></Attribute></ExternalInterface>
+          </InternalElement>
+        </InternalElement>
+
+      </InternalElement>
+    </InternalElement>
+
+  </InstanceHierarchy>
+</CAEXFile>

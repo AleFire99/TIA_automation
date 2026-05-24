@@ -26,12 +26,26 @@ class PipelineConfig:
 
 @dataclass
 class Session:
+    # New primary input — plant.json
+    plant_path: Optional[Path] = None
+    plant_model: Optional[dict] = None  # parsed plant.json dict
+
+    # Legacy xlsx/csv input (still supported)
     xlsx_path: Optional[Path] = None
+
     aml_path: Optional[Path] = None
     plc_device: Optional[str] = None  # detected from AML
+    aml_stations: Optional[list] = None  # raw station list from AML
     parsed_rows: list = field(default_factory=list)
     devices: list[DeviceEntry] = field(default_factory=list)
     config: PipelineConfig = field(default_factory=PipelineConfig)
+
+    # IO List Designer state
+    io_assignments: dict = field(default_factory=dict)   # {device_path: {cpu, jb}}
+    jb_config: dict = field(default_factory=dict)        # {cpu_name: [jb_names]}
+    io_device_order: dict = field(default_factory=dict)  # {cpu: {jb: [device_paths]}}
+    io_spares: dict = field(default_factory=dict)        # {cpu: {jb: N}}
+    io_cpu_list: list = field(default_factory=list)      # [{name, model, ip}] engineer-defined
 
 
 # Module-level singleton — replaced on new upload

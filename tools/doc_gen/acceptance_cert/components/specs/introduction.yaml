@@ -1,0 +1,63 @@
+component_id: introduction
+title_en: Introduction
+title_it: Introduzione
+params:
+  - name: instance_id
+    default: ""
+  - name: tag_prefix
+    default: ""
+
+hardware:
+  rows:
+    - type: subsection
+      title_en: General overview and visual inspection of the installation
+      title_it: Panoramica generale e ispezione visiva dell'installazione
+    - type: separator
+    - type: check
+      text_en: Installation complies with drawings and technical documents
+      text_it: L'installazione è conforme ai disegni e alla documentazione tecnica
+    - type: separator
+    - type: subsection
+      title_en: Mechanical installation
+      title_it: Installazione meccanica
+    - type: check
+      text_en: Mechanical installation complies with drawings (P&ID, general arrangement, isometrics)
+      text_it: L'installazione meccanica è conforme ai disegni (P&ID, layout generale, isometrici)
+    - type: check
+      text_en: All mechanical structures correctly assembled and fastened (bolts, brackets, supports)
+      text_it: Tutte le strutture meccaniche correttamente assemblate e fissate (bulloni, staffe, supporti)
+    - type: check
+      text_en: Pipework and conveying lines installed correctly (routing, supports, flanged connections)
+      text_it: Tubazioni e linee di trasporto installate correttamente (percorso, supporti, connessioni flangiate)
+    - type: check
+      text_en: No visible damage to equipment or pipework
+      text_it: Nessun danno visibile ad apparecchiature o tubazioni
+    - type: separator
+    - type: subsection
+      title_en: Electrical installation
+      title_it: Installazione elettrica
+    - type: check
+      text_en: Electrical drawings are available and up to date (panel layout, schematics, cable list)
+      text_it: I disegni elettrici sono disponibili e aggiornati (layout quadro, schemi, lista cavi)
+    - type: check
+      text_en: Electrical installation complies with drawings (cable routing, terminations, labelling)
+      text_it: L'installazione elettrica è conforme ai disegni (percorso cavi, morsetteria, etichettatura)
+    - type: check
+      text_en: All cable terminations correctly made and tightened
+      text_it: Tutte le terminazioni dei cavi sono eseguite correttamente e serrate
+    - type: check
+      text_en: Earthing and grounding of all mechanical structures and electrical loads completed
+      text_it: Messa a terra di tutte le strutture metalliche e delle utenze elettriche completata
+    - type: separator
+    - type: subsection
+      title_en: (see separate report for further details)
+      title_it: (vedi rapporto separato per ulteriori dettagli)
+
+presetting:
+  rows: []
+
+software:
+  rows: []
+
+performance:
+  rows: []

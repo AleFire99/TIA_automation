@@ -84,6 +84,7 @@ async def upload_aml(file: UploadFile):
 
     plc_name = hw["plc_device"]
     session.plc_device = plc_name
+    session.aml_stations = hw.get("stations", [])
 
     # Auto-resolve devices if xlsx already loaded
     devices = []
