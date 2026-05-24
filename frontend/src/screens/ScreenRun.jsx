@@ -112,7 +112,7 @@ export default function ScreenRun({ onNavigate }) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {phase !== 'idle' && <StatusPill status={overallStatus} />}
           {(phase === 'done' || phase === 'error') && (
-            <Btn variant="secondary" icon="plus" onClick={() => onNavigate('upload')}>
+            <Btn variant="secondary" icon="plus" onClick={() => onNavigate('review')}>
               New project
             </Btn>
           )}

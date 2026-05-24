@@ -46,9 +46,10 @@ def patch_device(idx: int, body: DevicePatch):
 
 def _d(d) -> dict:
     signals = [
-        {"io_type": r.io_type, "address": r.address, "tag_name": r.tag_name, "comment": r.comment}
+        {"io_type": r.io_type, "tag_name": r.tag_name, "comment": r.comment}
         for r in session.parsed_rows
         if r.instance and r.instance.split(".")[0] == d.tag and r.area == d.area
     ]
     return {"idx": d.idx, "path": d.path, "tag": d.tag, "area": d.area,
-            "udt": d.udt, "sigs": d.sigs, "status": d.status, "signals": signals}
+            "udt": d.udt, "sigs": d.sigs, "status": d.status, "signals": signals,
+            "description": d.description}

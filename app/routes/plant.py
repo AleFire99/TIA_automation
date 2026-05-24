@@ -49,7 +49,7 @@ async def upload_plant(file: UploadFile = File(...)):
     # Resolve devices from plant rows
     rows = plant_model_to_rows(plant)
     session.parsed_rows = rows
-    session.devices = _resolve_devices(rows)
+    session.devices = _resolve_devices(rows, plant)
 
     return {
         "project_name": project_name,
@@ -82,7 +82,7 @@ def reset_plant():
 # Internal helpers
 # ---------------------------------------------------------------------------
 
-def _resolve_devices(rows) -> list[DeviceEntry]:
+def _resolve_devices(rows, plant: dict) -> list[DeviceEntry]:
     try:
         from pipeline.manifest_client import fetch_manifest_from_config
         manifest = fetch_manifest_from_config()
@@ -91,6 +91,17 @@ def _resolve_devices(rows) -> list[DeviceEntry]:
         top_udt_map = detect_device_udts(rows, udts, sig_lookup)
     except Exception:
         top_udt_map = {}
+
+    # Build description lookup: (area_name, device_tag) → description
+    desc_lookup: dict[tuple[str, str], str] = {}
+    for area in plant.get("project", {}).get("areas", []):
+        area_name = area.get("name", "") or ""
+        for dev in area.get("devices", []):
+            tag = dev.get("tag", "")
+            desc_lookup[(area_name, tag)] = dev.get("description") or ""
+            for child in dev.get("child_devices", []):
+                child_tag = child.get("tag", "")
+                desc_lookup[(area_name, child_tag)] = child.get("description") or ""
 
     seen: dict[tuple, int] = {}
     entries: list[DeviceEntry] = []
@@ -107,11 +118,14 @@ def _resolve_devices(rows) -> list[DeviceEntry]:
                         and (r.instance.split(".")[0] if r.instance else "") == top)
         path = f"{row.area}.{top}" if row.area else top
         status = "Resolved" if udt else "Unresolved"
-        entries.append(DeviceEntry(idx=idx, path=path, tag=top, area=row.area or "", udt=udt, sigs=sig_count, status=status))
+        description = desc_lookup.get((row.area or "", top), "")
+        entries.append(DeviceEntry(idx=idx, path=path, tag=top, area=row.area or "",
+                                   udt=udt, sigs=sig_count, status=status, description=description))
         idx += 1
 
     return entries
 
 
 def _entry_to_dict(d: DeviceEntry) -> dict:
-    return {"idx": d.idx, "path": d.path, "tag": d.tag, "area": d.area, "udt": d.udt, "sigs": d.sigs, "status": d.status}
+    return {"idx": d.idx, "path": d.path, "tag": d.tag, "area": d.area,
+            "udt": d.udt, "sigs": d.sigs, "status": d.status, "description": d.description}

@@ -18,7 +18,6 @@ class ErrorBoundary extends Component {
 }
 
 import Icon from './components/Icon'
-import ScreenUpload     from './screens/ScreenUpload'
 import ScreenReview     from './screens/ScreenReview'
 import ScreenIODesigner from './screens/ScreenIODesigner'
 import ScreenDocuments  from './screens/ScreenDocuments'
@@ -27,13 +26,12 @@ import ScreenConfig     from './screens/ScreenConfig'
 import ScreenRun        from './screens/ScreenRun'
 
 const NAV = [
-  { key: 'upload',      label: 'Upload',      icon: 'table',    step: 1, group: 'shared'  },
-  { key: 'review',      label: 'Review',      icon: 'cpu',      step: 2, group: 'docgen'  },
-  { key: 'io-designer', label: 'IO Designer', icon: 'download', step: 3, group: 'docgen'  },
-  { key: 'documents',   label: 'Documents',   icon: 'file',     step: 4, group: 'docgen'  },
-  { key: 'hw-check',    label: 'HW Check',    icon: 'check',    step: 5, group: 'codegen' },
-  { key: 'config',      label: 'Configure',   icon: 'settings', step: 6, group: 'codegen' },
-  { key: 'run',         label: 'Run',         icon: 'play',     step: 7, group: 'codegen' },
+  { key: 'review',      label: 'Plant Config', icon: 'package',  step: 1, group: 'docgen',  entry: true },
+  { key: 'io-designer', label: 'IO Layout',    icon: 'table',    step: 2, group: 'docgen'              },
+  { key: 'documents',   label: 'Documents',    icon: 'file',     step: 3, group: 'docgen'              },
+  { key: 'hw-check',    label: 'Hardware',     icon: 'cpu',      step: 4, group: 'codegen', entry: true },
+  { key: 'config',      label: 'Configure',    icon: 'settings', step: 5, group: 'codegen'             },
+  { key: 'run',         label: 'Run',          icon: 'play',     step: 6, group: 'codegen'             },
 ]
 
 const GROUP_LABEL = { docgen: 'Doc Gen', codegen: 'Code Gen' }
@@ -67,15 +65,15 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoad
   }
 
   const isLocked = (item) => {
-    if (item.group === 'shared')  return false
+    if (item.entry) return false
     if (item.group === 'docgen')  return !plantLoaded
-    if (item.group === 'codegen') return !plantLoaded || !amlLoaded
+    if (item.group === 'codegen') return !amlLoaded
     return false
   }
 
   const lockTitle = (item) => {
-    if (item.group === 'docgen')  return 'Upload plant.json first'
-    if (item.group === 'codegen') return plantLoaded ? 'Upload AML file first' : 'Upload plant.json and AML first'
+    if (item.group === 'docgen')  return 'Load plant.json first'
+    if (item.group === 'codegen') return 'Upload AML file first'
     return undefined
   }
 
@@ -134,7 +132,7 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoad
       {/* Nav items */}
       <nav style={{ flex: 1, padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {NAV.map(item => {
-          const showDivider = item.group !== lastGroup && item.group !== 'shared'
+          const showDivider = item.group !== lastGroup && lastGroup !== null
           lastGroup = item.group
           const active = screen === item.key
           const locked = isLocked(item)
@@ -211,11 +209,11 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoad
 
 function Shell() {
   const { T } = useTheme()
-  const [screen, setScreen]           = useState('upload')
+  const [screen, setScreen]           = useState('review')
   const [collapsed, setCollapsed]     = useState(false)
   const [plantLoaded, setPlantLoaded] = useState(false)
   const [amlData, setAmlData]         = useState(null)
-  const [visited, setVisited]         = useState(() => new Set(['upload']))
+  const [visited, setVisited]         = useState(() => new Set(['review']))
 
   const amlLoaded = !!amlData
 
@@ -235,11 +233,10 @@ function Shell() {
         amlLoaded={amlLoaded}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {visited.has('upload')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'upload'      ? 'block' : 'none' }}><ScreenUpload     onNavigate={navigate} onPlantLoaded={setPlantLoaded} onAmlData={setAmlData} /></div>}
-        {visited.has('review')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'review'      ? 'block' : 'none' }}><ScreenReview     onNavigate={navigate} /></div>}
+        {visited.has('review')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'review'      ? 'block' : 'none' }}><ScreenReview     onNavigate={navigate} plantLoaded={plantLoaded} onPlantLoaded={setPlantLoaded} /></div>}
         {visited.has('io-designer') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-designer' ? 'block' : 'none' }}><ScreenIODesigner onNavigate={navigate} /></div>}
         {visited.has('documents')   && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'documents'   ? 'block' : 'none' }}><ScreenDocuments  onNavigate={navigate} /></div>}
-        {visited.has('hw-check')    && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'hw-check'    ? 'block' : 'none' }}><ScreenHWCheck    onNavigate={navigate} amlData={amlData} onAmlData={setAmlData} /></div>}
+        {visited.has('hw-check')    && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'hw-check'    ? 'block' : 'none' }}><ScreenHWCheck    onNavigate={navigate} amlData={amlData} onAmlData={setAmlData} plantLoaded={plantLoaded} /></div>}
         {visited.has('config')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'      ? 'block' : 'none' }}><ScreenConfig     onNavigate={navigate} /></div>}
         {visited.has('run')         && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'         ? 'block' : 'none' }}><ScreenRun        onNavigate={navigate} /></div>}
       </main>

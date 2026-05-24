@@ -14,6 +14,7 @@ class DeviceEntry:
     udt: str           # e.g. UDT_SS_Valve
     sigs: int
     status: str        # Resolved | Ambiguous | Unresolved
+    description: str = ""
 
 
 @dataclass

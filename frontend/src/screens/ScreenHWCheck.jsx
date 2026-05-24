@@ -89,16 +89,22 @@ function DocCard({ title, description, icon, onGenerate, generating, format }) {
   )
 }
 
-export default function ScreenHWCheck({ onNavigate, amlData, onAmlData }) {
+export default function ScreenHWCheck({ onNavigate, amlData, onAmlData, plantLoaded }) {
   const { T } = useTheme()
   const [checkResult, setCheckResult] = useState(null)
   const [checking, setChecking]       = useState(false)
   const [replaceLoading, setReplaceLoading] = useState(false)
   const [replaceError, setReplaceError]     = useState(null)
+  const [amlDragging, setAmlDragging]       = useState(false)
+  const [xlsxData, setXlsxData]             = useState(null)
+  const [xlsxLoading, setXlsxLoading]       = useState(false)
+  const [xlsxError, setXlsxError]           = useState(null)
+  const [xlsxDragging, setXlsxDragging]     = useState(false)
   const [networkGenerating, setNetworkGenerating] = useState(false)
   const [networkError, setNetworkError]           = useState(null)
   const [ioData, setIoData] = useState(null)
   const replaceRef = useRef(null)
+  const xlsxRef   = useRef(null)
 
   useEffect(() => {
     get('/io-list/designer').then(setIoData).catch(() => {})
@@ -172,6 +178,17 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData }) {
   }
 
   // --- Handlers ---
+  const handleXlsx = async (file) => {
+    if (!file) return
+    setXlsxLoading(true); setXlsxError(null)
+    try {
+      const d = await upload('/upload/xlsx', file)
+      setXlsxData(d)
+    } catch (e) {
+      setXlsxError('Failed to parse IO list: ' + e.message)
+    } finally { setXlsxLoading(false) }
+  }
+
   const handleReplace = async (file) => {
     if (!file) return
     setReplaceLoading(true); setReplaceError(null)
@@ -341,6 +358,93 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData }) {
           </div>
         </div>
 
+        {/* ── IO List section ── */}
+        <input ref={xlsxRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: 'none' }}
+               onChange={e => { handleXlsx(e.target.files[0]); e.target.value = '' }} />
+
+        {xlsxData ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px',
+                        background: T.greenDim, border: `1px solid rgba(22,163,74,0.25)`,
+                        borderRadius: 8 }}>
+            <Icon name="check" size={15} color={T.green} />
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
+                           color: T.textPrimary, flex: 1 }}>
+              {xlsxData.filename}
+            </span>
+            <span style={{ fontSize: 11, color: T.textMuted }}>
+              {xlsxData.total} signals · {xlsxData.devices} devices
+            </span>
+            <button
+              onClick={() => xlsxRef.current?.click()}
+              disabled={xlsxLoading}
+              style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 4,
+                       padding: '3px 10px', fontSize: 11, color: T.textSecondary,
+                       cursor: xlsxLoading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+              {xlsxLoading ? 'Uploading…' : 'Replace'}
+            </button>
+          </div>
+        ) : plantLoaded ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px',
+                        background: T.greenDim, border: `1px solid rgba(22,163,74,0.25)`,
+                        borderRadius: 8 }}>
+            <Icon name="check" size={15} color={T.green} />
+            <span style={{ fontSize: 12, color: T.textPrimary, flex: 1 }}>
+              IO data from plant.json
+            </span>
+            <button
+              onClick={() => xlsxRef.current?.click()}
+              disabled={xlsxLoading}
+              style={{ background: 'none', border: `1px solid ${T.border}`, borderRadius: 4,
+                       padding: '3px 10px', fontSize: 11, color: T.textSecondary,
+                       cursor: xlsxLoading ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+              {xlsxLoading ? 'Uploading…' : 'Override with xlsx'}
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: T.textPrimary }}>IO List</div>
+            <div style={{ fontSize: 12, color: T.textSecondary }}>
+              Excel or CSV IO list required for code generation.
+            </div>
+            <div
+              onDragOver={e => { e.preventDefault(); setXlsxDragging(true) }}
+              onDragLeave={() => setXlsxDragging(false)}
+              onDrop={e => { e.preventDefault(); setXlsxDragging(false); handleXlsx(e.dataTransfer.files[0]) }}
+              onClick={() => xlsxRef.current?.click()}
+              style={{
+                border: `2px dashed ${xlsxDragging ? T.accent : T.border}`, borderRadius: 10,
+                padding: '32px 20px', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', gap: 12, cursor: xlsxLoading ? 'wait' : 'pointer',
+                transition: 'all 0.2s', background: xlsxDragging ? T.accentDim : T.elevated,
+              }}
+            >
+              {xlsxLoading
+                ? <div style={{ animation: 'spin 1s linear infinite', display: 'flex' }}>
+                    <Icon name="loader" size={24} color={T.accent} />
+                  </div>
+                : <Icon name="table" size={24} color={xlsxDragging ? T.accent : T.textMuted} />
+              }
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4,
+                              color: xlsxDragging ? T.accent : T.textPrimary }}>
+                  {xlsxLoading ? 'Uploading…' : 'Drop .xlsx or .csv here'}
+                </div>
+                <div style={{ fontSize: 12, color: T.textSecondary }}>or click to browse</div>
+              </div>
+            </div>
+            {xlsxError && (
+              <div style={{ display: 'flex', gap: 8, padding: '10px 14px', background: T.redDim,
+                            border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6, alignItems: 'center' }}>
+                <Icon name="x" size={14} color={T.red} />
+                <span style={{ fontSize: 12, color: T.red }}>{xlsxError}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        <input ref={replaceRef} type="file" accept=".aml" style={{ display: 'none' }}
+               onChange={e => { handleReplace(e.target.files[0]); e.target.value = '' }} />
+
         {amlData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {/* AML file indicator */}
@@ -352,8 +456,6 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData }) {
                              color: T.textPrimary, flex: 1 }}>
                 {amlData.filename}
               </span>
-              <input ref={replaceRef} type="file" accept=".aml" style={{ display: 'none' }}
-                     onChange={e => { handleReplace(e.target.files[0]); e.target.value = '' }} />
               <button
                 onClick={() => replaceRef.current?.click()}
                 disabled={replaceLoading}
@@ -390,10 +492,44 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData }) {
             {checkResult && <CheckResultPanel result={checkResult} />}
           </div>
         ) : (
-          <div style={{ padding: '20px', background: T.amberDim,
-                        border: `1px solid rgba(200,140,0,0.2)`, borderRadius: 8,
-                        fontSize: 13, color: T.amber }}>
-            No AML loaded — go to Upload and add an AML file to enable hardware check.
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: T.textPrimary }}>Upload AML</div>
+            <div style={{ fontSize: 13, color: T.textSecondary }}>
+              Hardware config exported from TIA Portal. Required for IO count validation and code generation.
+            </div>
+            <div
+              onDragOver={e => { e.preventDefault(); setAmlDragging(true) }}
+              onDragLeave={() => setAmlDragging(false)}
+              onDrop={e => { e.preventDefault(); setAmlDragging(false); handleReplace(e.dataTransfer.files[0]) }}
+              onClick={() => replaceRef.current?.click()}
+              style={{
+                border: `2px dashed ${amlDragging ? T.accent : T.border}`, borderRadius: 10,
+                padding: '40px 20px', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', gap: 12, cursor: replaceLoading ? 'wait' : 'pointer',
+                transition: 'all 0.2s', background: amlDragging ? T.accentDim : T.elevated,
+              }}
+            >
+              {replaceLoading
+                ? <div style={{ animation: 'spin 1s linear infinite', display: 'flex' }}>
+                    <Icon name="loader" size={24} color={T.accent} />
+                  </div>
+                : <Icon name="cpu" size={24} color={amlDragging ? T.accent : T.textMuted} />
+              }
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4,
+                              color: amlDragging ? T.accent : T.textPrimary }}>
+                  {replaceLoading ? 'Uploading…' : 'Drop .aml here'}
+                </div>
+                <div style={{ fontSize: 12, color: T.textSecondary }}>or click to browse</div>
+              </div>
+            </div>
+            {replaceError && (
+              <div style={{ display: 'flex', gap: 8, padding: '10px 14px', background: T.redDim,
+                            border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6, alignItems: 'center' }}>
+                <Icon name="x" size={14} color={T.red} />
+                <span style={{ fontSize: 12, color: T.red }}>{replaceError}</span>
+              </div>
+            )}
           </div>
         )}
 

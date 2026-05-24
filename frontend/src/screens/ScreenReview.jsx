@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo, useCallback, Fragment } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, Fragment } from 'react'
 import { useTheme } from '../theme'
-import { get, patch } from '../api/client'
+import { get, patch, upload, del } from '../api/client'
 import Icon from '../components/Icon'
 import Btn from '../components/Btn'
 import Card from '../components/Card'
@@ -45,11 +45,20 @@ function countManifestSignals(udtName, udts, ancestors = new Set()) {
   )
 }
 
-export default function ScreenReview({ onNavigate }) {
+export default function ScreenReview({ onNavigate, plantLoaded, onPlantLoaded }) {
   const { T } = useTheme()
+
+  // Upload state
+  const [plantData, setPlantData]     = useState(null)
+  const [uploading, setUploading]     = useState(false)
+  const [uploadError, setUploadError] = useState(null)
+  const [dragging, setDragging]       = useState(false)
+  const fileRef = useRef(null)
+
+  // Device state
   const [devices, setDevices]     = useState([])
   const [udtMap, setUdtMap]       = useState({})
-  const [loading, setLoading]     = useState(true)
+  const [loading, setLoading]     = useState(false)
   const [editing, setEditing]     = useState(null)
   const [editBuf, setEditBuf]     = useState({})
   const [sigModal, setSigModal]   = useState(null)
@@ -58,6 +67,8 @@ export default function ScreenReview({ onNavigate }) {
   const [openAreas, setOpenAreas] = useState(new Set())
 
   useEffect(() => {
+    if (!plantLoaded) return
+    setLoading(true)
     Promise.all([
       get('/devices'),
       get('/manifest/udts').catch(() => ({})),
@@ -66,7 +77,26 @@ export default function ScreenReview({ onNavigate }) {
       setUdtMap(udts)
       setOpenAreas(new Set(devs.map(areaOf)))
     }).finally(() => setLoading(false))
-  }, [])
+  }, [plantLoaded])
+
+  const handleUpload = async (file) => {
+    if (!file) return
+    setUploading(true); setUploadError(null)
+    try {
+      const data = await upload('/plant', file)
+      setPlantData(data)
+      onPlantLoaded(true)
+    } catch (e) {
+      setUploadError('Failed to parse plant.json: ' + e.message)
+    } finally { setUploading(false) }
+  }
+
+  const handleReset = async () => {
+    try { await del('/plant') } catch {}
+    setPlantData(null); setUploadError(null)
+    setDevices([])
+    onPlantLoaded(false)
+  }
 
   const udtNames    = Object.keys(udtMap)
   const areaOptions = useMemo(() =>
@@ -192,6 +222,57 @@ export default function ScreenReview({ onNavigate }) {
     width: '100%',
   })
 
+  if (!plantLoaded) return (
+    <div style={{ padding: '40px 48px', display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 720 }}>
+      <div>
+        <div style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
+          Plant Configuration
+        </div>
+        <div style={{ fontSize: 13, color: T.textSecondary }}>
+          Upload plant.json exported from Autodesk Plant 3D to begin.
+        </div>
+      </div>
+
+      <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }}
+             onChange={e => { handleUpload(e.target.files[0]); e.target.value = '' }} />
+
+      <div
+        onDragOver={e => { e.preventDefault(); setDragging(true) }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={e => { e.preventDefault(); setDragging(false); handleUpload(e.dataTransfer.files[0]) }}
+        onClick={() => fileRef.current?.click()}
+        style={{
+          border: `2px dashed ${dragging ? T.accent : T.border}`, borderRadius: 10,
+          padding: '48px 20px', display: 'flex', flexDirection: 'column',
+          alignItems: 'center', gap: 12, cursor: uploading ? 'wait' : 'pointer',
+          transition: 'all 0.2s', background: dragging ? T.accentDim : T.elevated,
+        }}
+      >
+        {uploading
+          ? <div style={{ animation: 'spin 1s linear infinite', display: 'flex' }}>
+              <Icon name="loader" size={24} color={T.accent} />
+            </div>
+          : <Icon name="globe" size={24} color={dragging ? T.accent : T.textMuted} />
+        }
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4,
+                        color: dragging ? T.accent : T.textPrimary }}>
+            {uploading ? 'Uploading…' : 'Drop plant.json here'}
+          </div>
+          <div style={{ fontSize: 12, color: T.textSecondary }}>or click to browse</div>
+        </div>
+      </div>
+
+      {uploadError && (
+        <div style={{ display: 'flex', gap: 8, padding: '10px 14px', background: T.redDim,
+                      border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6, alignItems: 'center' }}>
+          <Icon name="x" size={14} color={T.red} />
+          <span style={{ fontSize: 12, color: T.red }}>{uploadError}</span>
+        </div>
+      )}
+    </div>
+  )
+
   if (loading) return (
     <div style={{ padding: '40px 48px', display: 'flex', alignItems: 'center', gap: 8,
                   color: T.textMuted, fontSize: 13 }}>
@@ -209,11 +290,26 @@ export default function ScreenReview({ onNavigate }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
-            Device Resolution
+            Plant Configuration
           </div>
           <div style={{ fontSize: 13, color: T.textSecondary }}>
             Auto-matched device instances to library UDTs. Review ambiguous and unresolved entries.
           </div>
+          {plantData && (
+            <div style={{ display: 'flex', gap: 16, marginTop: 6, flexWrap: 'wrap' }}>
+              {[
+                { label: 'Project',  value: plantData.project_name },
+                { label: 'Areas',    value: plantData.area_count   },
+                { label: 'Devices',  value: plantData.device_count },
+                { label: 'Signals',  value: plantData.signal_count },
+              ].map(({ label, value }) => (
+                <span key={label} style={{ fontSize: 11, color: T.textMuted }}>
+                  <span style={{ fontWeight: 600, color: T.textSecondary }}>{label}:</span>{' '}
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", color: T.textPrimary }}>{value}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
           <div style={{ textAlign: 'right' }}>
@@ -225,6 +321,11 @@ export default function ScreenReview({ onNavigate }) {
                           color: attention > 0 ? T.amber : T.textMuted }}>{attention}</div>
             <div style={{ fontSize: 11, color: T.textMuted, letterSpacing: '0.04em' }}>NEED ATTENTION</div>
           </div>
+          <button onClick={handleReset} style={{ background: 'none', border: 'none',
+                             fontSize: 12, color: T.textMuted, cursor: 'pointer',
+                             padding: '4px 0', fontFamily: 'inherit' }}>
+            Change project
+          </button>
         </div>
       </div>
 
@@ -232,7 +333,7 @@ export default function ScreenReview({ onNavigate }) {
         <div style={{ padding: '14px', background: T.amberDim,
                       border: `1px solid rgba(200,140,0,0.2)`, borderRadius: 6,
                       fontSize: 13, color: T.amber }}>
-          No devices loaded — go back and upload files first.
+          No devices found in plant.json.
         </div>
       )}
       {attention > 0 && devices.length > 0 && (
@@ -250,9 +351,10 @@ export default function ScreenReview({ onNavigate }) {
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
               <tr>
-                <th style={sortThStyle('tag')} onClick={() => toggleSort('tag')}>
+                <th style={{ ...sortThStyle('tag'), width: 90 }} onClick={() => toggleSort('tag')}>
                   Device{sortArrow('tag')}
                 </th>
+                <th style={sortThStyle(null)}>Description</th>
                 <th style={{ ...sortThStyle('udt'), width: 175 }} onClick={() => toggleSort('udt')}>
                   Device type{sortArrow('udt')}
                 </th>
@@ -273,6 +375,7 @@ export default function ScreenReview({ onNavigate }) {
                     {areaOptions.map(a => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </td>
+                <td style={filterCellStyle} />
                 <td style={filterCellStyle}>
                   <select
                     value={filter.udt}
@@ -313,7 +416,7 @@ export default function ScreenReview({ onNavigate }) {
                       onClick={() => toggleArea(area)}
                       style={{ cursor: 'pointer', userSelect: 'none', background: T.elevated }}
                     >
-                      <td colSpan={5} style={{
+                      <td colSpan={6} style={{
                         padding: '6px 14px',
                         borderBottom: `1px solid ${T.border}`,
                         borderTop: `1px solid ${T.border}`,
@@ -379,6 +482,11 @@ export default function ScreenReview({ onNavigate }) {
                                 </span>
                             }
                           </Td>
+                          <td style={{ padding: '9px 14px', fontSize: 12, color: d.description ? T.textSecondary : T.textMuted,
+                                       borderBottom: `1px solid ${T.borderSubtle}`, overflow: 'hidden',
+                                       textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 0 }}>
+                            {d.description || ''}
+                          </td>
                           <Td>
                             {isEditing || d.status === 'Unresolved' ? (() => {
                               const matchingUdts = udtNames.filter(u => countManifestSignals(u, udtMap) === d.sigs)
@@ -487,10 +595,9 @@ export default function ScreenReview({ onNavigate }) {
         </div>
 
         <div style={{ padding: '12px 16px', borderTop: `1px solid ${T.border}`,
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Btn variant="secondary" icon="chevronLeft" onClick={() => onNavigate('upload')}>Back</Btn>
+                      display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
           <Btn disabled={!canProceed} onClick={() => onNavigate('io-designer')}>
-            IO Designer
+            IO Layout
             {!canProceed && devices.length > 0 ? ` (${attention} unresolved)` : ''}
             <Icon name="chevronRight" size={13} color="currentColor" />
           </Btn>
@@ -580,7 +687,7 @@ export default function ScreenReview({ onNavigate }) {
                 : <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                       <tr>
-                        <Th>Type</Th><Th mono>Address</Th><Th mono>Tag name</Th><Th>Comment</Th>
+                        <Th>Type</Th><Th mono>Tag name</Th><Th>Comment</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -593,7 +700,6 @@ export default function ScreenReview({ onNavigate }) {
                               {s.io_type}
                             </span>
                           </Td>
-                          <Td mono>{s.address}</Td>
                           <Td mono>{s.tag_name}</Td>
                           <Td muted>{s.comment}</Td>
                         </tr>
