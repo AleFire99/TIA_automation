@@ -57,8 +57,8 @@ async def run_pipeline():
         try:
             yield _event({"type": "started"})
 
-            if not session.xlsx_path or not session.aml_path:
-                yield _event({"type": "error", "message": "No files uploaded"})
+            if not session.parsed_rows or not session.aml_path:
+                yield _event({"type": "error", "message": "IO list not loaded or AML not uploaded"})
                 return
 
             unresolved = [d for d in session.devices if d.status != "Resolved"]

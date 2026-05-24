@@ -1,4 +1,4 @@
-import { useState, Component } from 'react'
+import { useState, Component, Fragment } from 'react'
 import { ThemeProvider, useTheme } from './theme'
 
 class ErrorBoundary extends Component {
@@ -16,30 +16,34 @@ class ErrorBoundary extends Component {
     return this.props.children
   }
 }
+
 import Icon from './components/Icon'
-import Screen2Import  from './screens/Screen2Import'
-import Screen3Resolve from './screens/Screen3Resolve'
-import Screen3IOList  from './screens/Screen3IOList'
-import Screen4Config  from './screens/Screen4Config'
-import Screen5DocGen  from './screens/Screen5DocGen'
-import Screen5Run     from './screens/Screen5Run'
+import ScreenUpload     from './screens/ScreenUpload'
+import ScreenReview     from './screens/ScreenReview'
+import ScreenIODesigner from './screens/ScreenIODesigner'
+import ScreenDocuments  from './screens/ScreenDocuments'
+import ScreenHWCheck    from './screens/ScreenHWCheck'
+import ScreenConfig     from './screens/ScreenConfig'
+import ScreenRun        from './screens/ScreenRun'
 
 const NAV = [
-  { key: 'import',  label: 'Upload',    icon: 'table',    step: 1 },
-  { key: 'resolve', label: 'Review',    icon: 'cpu',      step: 2 },
-  { key: 'io-list', label: 'IO List',   icon: 'download', step: 3 },
-  { key: 'config',  label: 'Configure', icon: 'settings', step: 4 },
-  { key: 'doc-gen', label: 'Documents', icon: 'file',     step: 5 },
-  { key: 'run',     label: 'Run',       icon: 'play',     step: 6 },
+  { key: 'upload',      label: 'Upload',      icon: 'table',    step: 1, group: 'shared'  },
+  { key: 'review',      label: 'Review',      icon: 'cpu',      step: 2, group: 'docgen'  },
+  { key: 'io-designer', label: 'IO Designer', icon: 'download', step: 3, group: 'docgen'  },
+  { key: 'documents',   label: 'Documents',   icon: 'file',     step: 4, group: 'docgen'  },
+  { key: 'hw-check',    label: 'HW Check',    icon: 'check',    step: 5, group: 'codegen' },
+  { key: 'config',      label: 'Configure',   icon: 'settings', step: 6, group: 'codegen' },
+  { key: 'run',         label: 'Run',         icon: 'play',     step: 7, group: 'codegen' },
 ]
 
-function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
+const GROUP_LABEL = { docgen: 'Doc Gen', codegen: 'Code Gen' }
+
+function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoaded }) {
   const { T, dark, setDark } = useTheme()
   const [hov, setHov] = useState(null)
 
   const sideW = collapsed ? 52 : 208
 
-  // Theme-aware sidebar palette
   const S = dark ? {
     bg:         '#141720',
     border:     'rgba(255,255,255,0.07)',
@@ -62,6 +66,19 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
     stepMuted:  T.textMuted,
   }
 
+  const isLocked = (item) => {
+    if (item.group === 'shared')  return false
+    if (item.group === 'docgen')  return !plantLoaded
+    if (item.group === 'codegen') return !plantLoaded || !amlLoaded
+    return false
+  }
+
+  const lockTitle = (item) => {
+    if (item.group === 'docgen')  return 'Upload plant.json first'
+    if (item.group === 'codegen') return plantLoaded ? 'Upload AML file first' : 'Upload plant.json and AML first'
+    return undefined
+  }
+
   const footerBtn = (key, icon, label, onClick) => (
     <div
       key={key}
@@ -78,6 +95,8 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
       {!collapsed && <span style={{ fontSize: 12, color: S.muted, whiteSpace: 'nowrap' }}>{label}</span>}
     </div>
   )
+
+  let lastGroup = null
 
   return (
     <div style={{
@@ -115,46 +134,61 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
       {/* Nav items */}
       <nav style={{ flex: 1, padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {NAV.map(item => {
+          const showDivider = item.group !== lastGroup && item.group !== 'shared'
+          lastGroup = item.group
           const active = screen === item.key
-          const locked = item.key !== 'import' && !xlsxLoaded
+          const locked = isLocked(item)
           return (
-            <div key={item.key}
-              onMouseEnter={() => !locked && setHov(item.key)}
-              onMouseLeave={() => setHov(null)}
-              onClick={() => !locked && onNavigate(item.key)}
-              title={locked ? 'Upload plant.json first' : undefined}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10,
-                padding: '9px 14px', margin: '0 6px', borderRadius: 7,
-                cursor: locked ? 'not-allowed' : 'pointer',
-                opacity: locked ? 0.4 : 1,
-                background: active ? S.activeBg : hov === item.key ? S.hoverBg : 'transparent',
-                transition: 'background 0.15s',
-              }}
-            >
-              <Icon
-                name={item.icon} size={16}
-                color={active ? '#C41400' : hov === item.key ? S.hovText : S.muted}
-              />
-              {!collapsed && (
-                <span style={{
-                  fontSize: 13, fontWeight: active ? 600 : 400,
-                  color: active ? S.activeText : hov === item.key ? S.hovText : S.muted,
-                  whiteSpace: 'nowrap',
+            <Fragment key={item.key}>
+              {showDivider && !collapsed && (
+                <div style={{
+                  padding: '10px 20px 4px', fontSize: 9, fontWeight: 700,
+                  color: S.muted, textTransform: 'uppercase', letterSpacing: '0.08em',
                 }}>
-                  {item.label}
-                </span>
+                  {GROUP_LABEL[item.group]}
+                </div>
               )}
-              {!collapsed && item.step !== null && (
-                <span style={{
-                  marginLeft: 'auto', fontSize: 10, fontWeight: 600,
-                  color: active ? '#C41400' : S.stepMuted,
-                  fontFamily: "'JetBrains Mono', monospace",
-                }}>
-                  {item.step}
-                </span>
+              {showDivider && collapsed && (
+                <div style={{ height: 1, margin: '6px 8px', background: S.border }} />
               )}
-            </div>
+              <div
+                onMouseEnter={() => !locked && setHov(item.key)}
+                onMouseLeave={() => setHov(null)}
+                onClick={() => !locked && onNavigate(item.key)}
+                title={locked ? lockTitle(item) : undefined}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 10,
+                  padding: '9px 14px', margin: '0 6px', borderRadius: 7,
+                  cursor: locked ? 'not-allowed' : 'pointer',
+                  opacity: locked ? 0.4 : 1,
+                  background: active ? S.activeBg : hov === item.key ? S.hoverBg : 'transparent',
+                  transition: 'background 0.15s',
+                }}
+              >
+                <Icon
+                  name={item.icon} size={16}
+                  color={active ? '#C41400' : hov === item.key ? S.hovText : S.muted}
+                />
+                {!collapsed && (
+                  <span style={{
+                    fontSize: 13, fontWeight: active ? 600 : 400,
+                    color: active ? S.activeText : hov === item.key ? S.hovText : S.muted,
+                    whiteSpace: 'nowrap',
+                  }}>
+                    {item.label}
+                  </span>
+                )}
+                {!collapsed && item.step !== null && (
+                  <span style={{
+                    marginLeft: 'auto', fontSize: 10, fontWeight: 600,
+                    color: active ? '#C41400' : S.stepMuted,
+                    fontFamily: "'JetBrains Mono', monospace",
+                  }}>
+                    {item.step}
+                  </span>
+                )}
+              </div>
+            </Fragment>
           )
         })}
       </nav>
@@ -177,17 +211,18 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, xlsxLoaded }) {
 
 function Shell() {
   const { T } = useTheme()
-  const [screen, setScreen]         = useState('import')
-  const [collapsed, setCollapsed]   = useState(false)
+  const [screen, setScreen]           = useState('upload')
+  const [collapsed, setCollapsed]     = useState(false)
   const [plantLoaded, setPlantLoaded] = useState(false)
-  const [visited, setVisited]       = useState(() => new Set(['import']))
+  const [amlData, setAmlData]         = useState(null)
+  const [visited, setVisited]         = useState(() => new Set(['upload']))
+
+  const amlLoaded = !!amlData
 
   const navigate = (key) => {
     setScreen(key)
     setVisited(v => { const n = new Set(v); n.add(key); return n })
   }
-
-  const dataLoaded = plantLoaded
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: T.base }}>
@@ -196,15 +231,17 @@ function Shell() {
         onNavigate={navigate}
         collapsed={collapsed}
         onToggle={() => setCollapsed(c => !c)}
-        xlsxLoaded={dataLoaded}
+        plantLoaded={plantLoaded}
+        amlLoaded={amlLoaded}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {visited.has('import')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'import'  ? 'block' : 'none' }}><Screen2Import  onNavigate={navigate} onPlantLoaded={setPlantLoaded} /></div>}
-        {visited.has('resolve') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'resolve' ? 'block' : 'none' }}><Screen3Resolve onNavigate={navigate} /></div>}
-        {visited.has('io-list') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-list' ? 'block' : 'none' }}><Screen3IOList  onNavigate={navigate} /></div>}
-        {visited.has('config')  && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'  ? 'block' : 'none' }}><Screen4Config  onNavigate={navigate} /></div>}
-        {visited.has('doc-gen') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'doc-gen' ? 'block' : 'none' }}><Screen5DocGen  onNavigate={navigate} /></div>}
-        {visited.has('run')     && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'     ? 'block' : 'none' }}><Screen5Run     onNavigate={navigate} /></div>}
+        {visited.has('upload')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'upload'      ? 'block' : 'none' }}><ScreenUpload     onNavigate={navigate} onPlantLoaded={setPlantLoaded} onAmlData={setAmlData} /></div>}
+        {visited.has('review')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'review'      ? 'block' : 'none' }}><ScreenReview     onNavigate={navigate} /></div>}
+        {visited.has('io-designer') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-designer' ? 'block' : 'none' }}><ScreenIODesigner onNavigate={navigate} /></div>}
+        {visited.has('documents')   && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'documents'   ? 'block' : 'none' }}><ScreenDocuments  onNavigate={navigate} /></div>}
+        {visited.has('hw-check')    && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'hw-check'    ? 'block' : 'none' }}><ScreenHWCheck    onNavigate={navigate} amlData={amlData} onAmlData={setAmlData} /></div>}
+        {visited.has('config')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'      ? 'block' : 'none' }}><ScreenConfig     onNavigate={navigate} /></div>}
+        {visited.has('run')         && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'         ? 'block' : 'none' }}><ScreenRun        onNavigate={navigate} /></div>}
       </main>
     </div>
   )

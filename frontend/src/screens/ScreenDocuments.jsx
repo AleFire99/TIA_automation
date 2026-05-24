@@ -35,7 +35,7 @@ function DocCard({ title, description, icon, onGenerate, generating, format, ext
   )
 }
 
-export default function Screen5DocGen({ onNavigate }) {
+export default function ScreenDocuments({ onNavigate }) {
   const { T } = useTheme()
   const [errors, setErrors]   = useState({})
   const [busy, setBusy]       = useState({})
@@ -64,14 +64,6 @@ export default function Screen5DocGen({ onNavigate }) {
       icon: 'fileText',
       format: '.md',
       onGenerate: () => generate('spec', '/docs/spec'),
-    },
-    {
-      key: 'network',
-      title: 'Network Architecture',
-      description: 'PLC station list with IP addresses and IO totals, and area-based IO breakdown.',
-      icon: 'globe',
-      format: '.md',
-      onGenerate: () => generate('network', '/docs/network'),
     },
     {
       key: 'ac',
@@ -124,11 +116,11 @@ export default function Screen5DocGen({ onNavigate }) {
       </div>
 
       <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between' }}>
-        <Btn variant="ghost" onClick={() => onNavigate('config')}>
+        <Btn variant="ghost" onClick={() => onNavigate('io-designer')}>
           <Icon name="chevronLeft" size={13} color="currentColor" /> Back
         </Btn>
-        <Btn onClick={() => onNavigate('run')}>
-          Continue <Icon name="chevronRight" size={13} color="currentColor" />
+        <Btn onClick={() => onNavigate('hw-check')}>
+          HW Check <Icon name="chevronRight" size={13} color="currentColor" />
         </Btn>
       </div>
     </div>

@@ -7,7 +7,7 @@ import Field from '../components/Field'
 import Toggle from '../components/Toggle'
 import Collapsible from '../components/Collapsible'
 
-export default function Screen4Config({ onNavigate }) {
+export default function ScreenConfig({ onNavigate }) {
   const { T } = useTheme()
   const [cfg, setCfg] = useState({
     project_name: '', output_dir: '', dry_run: false,
@@ -56,7 +56,6 @@ export default function Screen4Config({ onNavigate }) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
 
-        {/* Project output */}
         <Collapsible title="Project output" defaultOpen>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <Field label="Project name" value={cfg.project_name}
@@ -100,7 +99,6 @@ export default function Screen4Config({ onNavigate }) {
           </div>
         </Collapsible>
 
-        {/* Advanced options */}
         <Collapsible title="Advanced options" defaultOpen={false}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <Toggle value={cfg.dry_run} onChange={v => set('dry_run', v)}
@@ -115,10 +113,9 @@ export default function Screen4Config({ onNavigate }) {
           </div>
         </Collapsible>
 
-        {/* Actions */}
         <div style={{ display: 'flex', gap: 12, paddingTop: 8,
                       borderTop: `1px solid ${T.border}`, alignItems: 'center' }}>
-          <Btn variant="secondary" icon="chevronLeft" onClick={() => onNavigate('resolve')}>
+          <Btn variant="secondary" icon="chevronLeft" onClick={() => onNavigate('hw-check')}>
             Back
           </Btn>
           <Btn variant="secondary" onClick={handleSave} disabled={saving}>
