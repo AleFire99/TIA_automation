@@ -8,21 +8,21 @@ import StatusPill from '../components/StatusPill'
 import StepIcon from '../components/StepIcon'
 
 const STEPS = [
-  { key: 'parse',    label: 'Parse IO list'         },
-  { key: 'resolve',  label: 'Resolve devices'        },
-  { key: 'generate', label: 'Generate source files'  },
-  { key: 'create',   label: 'Create TIA project'     },
-  { key: 'tags',     label: 'Import tag tables'      },
-  { key: 'libcopy',  label: 'Copy library types'          },
-  { key: 'prodiag',  label: 'Create 3 - Alarms folder'  },
-  { key: 'blocks',   label: 'Import blocks'              },
-  { key: 'move',     label: 'Reorganise block folders'  },
-  { key: 'compile',  label: 'Compile PLC software'      },
+  { key: 'parse',    label: 'Parse IO list'           },
+  { key: 'resolve',  label: 'Resolve devices'          },
+  { key: 'generate', label: 'Generate source files'    },
+  { key: 'create',   label: 'Create TIA project'       },
+  { key: 'tags',     label: 'Import tag tables'        },
+  { key: 'libcopy',  label: 'Copy library types'       },
+  { key: 'prodiag',  label: 'Create 3 - Alarms folder' },
+  { key: 'blocks',   label: 'Import blocks'            },
+  { key: 'move',     label: 'Reorganise block folders' },
+  { key: 'compile',  label: 'Compile PLC software'     },
 ]
 
-export default function Screen5Run({ onNavigate }) {
+export default function ScreenRun({ onNavigate }) {
   const { T } = useTheme()
-  const [phase,       setPhase]       = useState('idle')   // idle | running | done | error
+  const [phase,       setPhase]       = useState('idle')
   const [stepStatus,  setStepStatus]  = useState({})
   const [elapsed,     setElapsed]     = useState({})
   const [logLines,    setLogLines]    = useState([])
@@ -97,7 +97,6 @@ export default function Screen5Run({ onNavigate }) {
     <div style={{ padding: '40px 48px', display: 'flex', flexDirection: 'column',
                   gap: 24, height: '100%', boxSizing: 'border-box', overflow: 'auto' }}>
 
-      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
@@ -113,7 +112,7 @@ export default function Screen5Run({ onNavigate }) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {phase !== 'idle' && <StatusPill status={overallStatus} />}
           {(phase === 'done' || phase === 'error') && (
-            <Btn variant="secondary" icon="plus" onClick={() => onNavigate('import')}>
+            <Btn variant="secondary" icon="plus" onClick={() => onNavigate('upload')}>
               New project
             </Btn>
           )}
@@ -134,7 +133,6 @@ export default function Screen5Run({ onNavigate }) {
         </div>
       </div>
 
-      {/* Steps */}
       <Card>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {STEPS.map((step, i) => {
@@ -151,18 +149,14 @@ export default function Screen5Run({ onNavigate }) {
                 <div style={{ flex: 1 }}>
                   <div style={{
                     fontSize: 13, fontWeight: status === 'running' ? 600 : 400,
-                    color: status === 'pending' ? T.textMuted
-                         : status === 'running' ? T.textPrimary
-                         : T.textPrimary,
+                    color: status === 'pending' ? T.textMuted : T.textPrimary,
                   }}>
                     {step.label}
                   </div>
                 </div>
                 {el && (
-                  <span style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: 11, color: T.textMuted,
-                  }}>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace",
+                                 fontSize: 11, color: T.textMuted }}>
                     {el}
                   </span>
                 )}
@@ -175,7 +169,6 @@ export default function Screen5Run({ onNavigate }) {
         </div>
       </Card>
 
-      {/* Log panel */}
       <Card style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 160 }}>
         <div
           onClick={() => setLogExpanded(v => !v)}
@@ -222,7 +215,6 @@ export default function Screen5Run({ onNavigate }) {
         )}
       </Card>
 
-      {/* Results summary */}
       {(phase === 'done' || phase === 'error') && result && (
         <Card>
           <div style={{ padding: '16px 20px', display: 'flex', gap: 32, flexWrap: 'wrap',

@@ -10,12 +10,12 @@ import { Th, Td } from '../components/Table'
 
 const TYPE_COLOR = { DI: '#C41400', DO: '#7c5cfc', AI: '#D97706', AO: '#16A34A' }
 
-export default function Screen3Resolve({ onNavigate }) {
+export default function ScreenReview({ onNavigate }) {
   const { T } = useTheme()
   const [devices, setDevices] = useState([])
   const [udtMap, setUdtMap]   = useState({})
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null)   // device idx being edited
+  const [editing, setEditing] = useState(null)
   const [editBuf, setEditBuf] = useState({})
   const [sigModal, setSigModal] = useState(null)
 
@@ -83,7 +83,6 @@ export default function Screen3Resolve({ onNavigate }) {
     <div style={{ padding: '40px 48px', display: 'flex', flexDirection: 'column',
                   gap: 20, height: '100%', boxSizing: 'border-box' }}>
 
-      {/* Header row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700, color: T.textPrimary, marginBottom: 4 }}>
@@ -106,7 +105,6 @@ export default function Screen3Resolve({ onNavigate }) {
         </div>
       </div>
 
-      {/* Warnings */}
       {devices.length === 0 && (
         <div style={{ padding: '14px', background: T.amberDim,
                       border: `1px solid rgba(200,140,0,0.2)`, borderRadius: 6,
@@ -124,7 +122,6 @@ export default function Screen3Resolve({ onNavigate }) {
         </div>
       )}
 
-      {/* Table */}
       <Card style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ overflowY: 'auto', flex: 1 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -139,8 +136,6 @@ export default function Screen3Resolve({ onNavigate }) {
                 const isEditing = editing === d.idx
                 return (
                   <tr key={d.idx} style={{ background: rowBg[d.status] || 'transparent' }}>
-
-                    {/* Instance path */}
                     <Td mono>
                       {isEditing
                         ? <input value={editBuf.path || ''}
@@ -151,8 +146,6 @@ export default function Screen3Resolve({ onNavigate }) {
                                      padding: '3px 7px', outline: 'none', width: '100%' }} />
                         : d.path}
                     </Td>
-
-                    {/* Tag name */}
                     <Td mono>
                       {isEditing
                         ? <input value={editBuf.tag || ''} placeholder="e.g. XV01"
@@ -166,8 +159,6 @@ export default function Screen3Resolve({ onNavigate }) {
                           </span>
                       }
                     </Td>
-
-                    {/* UDT */}
                     <Td>
                       {isEditing || d.status === 'Unresolved' ? (
                         <InlineSelect
@@ -185,8 +176,6 @@ export default function Screen3Resolve({ onNavigate }) {
                         </span>
                       )}
                     </Td>
-
-                    {/* Signals count — opens modal */}
                     <Td mono right>
                       {(() => {
                         const sigs = d.signals || []
@@ -194,7 +183,7 @@ export default function Screen3Resolve({ onNavigate }) {
                         return (
                           <button
                             onClick={() => setSigModal({ device: d, signals: sigs, mismatch })}
-                            title={mismatch ? `${d.sigs} signal(s) reported but none resolved — check instance path` : undefined}
+                            title={mismatch ? `${d.sigs} signal(s) reported but none resolved` : undefined}
                             style={{ background: mismatch ? 'rgba(220,38,38,0.12)' : T.accentDim,
                                      border: mismatch ? '1px solid rgba(220,38,38,0.4)' : 'none',
                                      borderRadius: 4,
@@ -208,11 +197,7 @@ export default function Screen3Resolve({ onNavigate }) {
                         )
                       })()}
                     </Td>
-
-                    {/* Status */}
                     <Td><StatusPill status={d.status} /></Td>
-
-                    {/* Action */}
                     <Td>
                       {isEditing ? (
                         <div style={{ display: 'flex', gap: 6 }}>
@@ -243,15 +228,15 @@ export default function Screen3Resolve({ onNavigate }) {
 
         <div style={{ padding: '12px 16px', borderTop: `1px solid ${T.border}`,
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Btn variant="secondary" icon="chevronLeft" onClick={() => onNavigate('import')}>Back</Btn>
-          <Btn disabled={!canProceed} onClick={() => onNavigate('config')} icon="settings">
-            Configure pipeline
+          <Btn variant="secondary" icon="chevronLeft" onClick={() => onNavigate('upload')}>Back</Btn>
+          <Btn disabled={!canProceed} onClick={() => onNavigate('io-designer')}>
+            IO Designer
             {!canProceed && devices.length > 0 ? ` (${attention} unresolved)` : ''}
+            <Icon name="chevronRight" size={13} color="currentColor" />
           </Btn>
         </div>
       </Card>
 
-      {/* Signal detail modal */}
       {sigModal && (
         <div onClick={() => setSigModal(null)} style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)',
