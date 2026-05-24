@@ -1,7 +1,6 @@
 """NTE Process TIA Configurator — FastAPI backend."""
 from __future__ import annotations
 
-import webbrowser
 from pathlib import Path
 
 import uvicorn
@@ -56,6 +55,4 @@ if STATIC.exists() and (STATIC / "assets").exists():
 
 
 if __name__ == "__main__":
-    port = 8765
-    webbrowser.open(f"http://localhost:{port}")
-    uvicorn.run("app.main:app", host="127.0.0.1", port=port, reload=False)
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8765, reload=False)
