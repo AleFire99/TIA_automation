@@ -1,23 +1,61 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback, Fragment } from 'react'
 import { useTheme } from '../theme'
 import { get, patch } from '../api/client'
 import Icon from '../components/Icon'
 import Btn from '../components/Btn'
 import Card from '../components/Card'
 import StatusPill from '../components/StatusPill'
-import InlineSelect from '../components/InlineSelect'
 import { Th, Td } from '../components/Table'
 
 const TYPE_COLOR = { DI: '#C41400', DO: '#7c5cfc', AI: '#D97706', AO: '#16A34A' }
 
+const UDT_LABELS = {
+  UDT_SS_Valve:         'SS Butterfly Valve',
+  UDT_DS_Valve:         'DS Butterfly Valve',
+  UDT_Pinch_Valve:      'Pinch Valve',
+  UDT_Solenoid_valve:   'Solenoid Valve',
+  UDT_Gate_Door:        'Gate / Door',
+  UDT_Pinch_diverter:   'Pinch Diverter',
+  UDT_PTD_IO:           'Plug-Type Diverter',
+  UDT_Filter_1_sleeve:  'Filter (1-sleeve)',
+  UDT_Filter_2_sleeves: 'Filter (2-sleeves)',
+  UDT_Load_cells:       'Load Cells',
+  UDT_Nolvac:           'Nolvac',
+}
+
+function deviceTypeLabel(udt) {
+  return udt ? (UDT_LABELS[udt] ?? udt.replace(/^UDT_/, '').replace(/_/g, ' ')) : '—'
+}
+
+const areaOf = (d) => d.area || (d.path?.includes('.') ? d.path.split('.')[0] : '')
+
+function countManifestSignals(udtName, udts, ancestors = new Set()) {
+  if (ancestors.has(udtName)) return 0
+  const udt = udts[udtName]
+  if (!udt) return 1
+  const devs = udt.devices || {}
+  if (udt.has_out && !Object.keys(devs).length) return 1
+  const next = new Set([...ancestors, udtName])
+  return Object.values(devs).reduce(
+    (sum, entry) => {
+      const t = entry.type
+      return sum + (t && t.startsWith('UDT_') ? countManifestSignals(t, udts, next) : 1)
+    },
+    0
+  )
+}
+
 export default function ScreenReview({ onNavigate }) {
   const { T } = useTheme()
-  const [devices, setDevices] = useState([])
-  const [udtMap, setUdtMap]   = useState({})
-  const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null)
-  const [editBuf, setEditBuf] = useState({})
-  const [sigModal, setSigModal] = useState(null)
+  const [devices, setDevices]     = useState([])
+  const [udtMap, setUdtMap]       = useState({})
+  const [loading, setLoading]     = useState(true)
+  const [editing, setEditing]     = useState(null)
+  const [editBuf, setEditBuf]     = useState({})
+  const [sigModal, setSigModal]   = useState(null)
+  const [filter, setFilter]       = useState({ area: '', udt: '', status: '' })
+  const [sort, setSort]           = useState({ col: null, dir: 'asc' })
+  const [openAreas, setOpenAreas] = useState(new Set())
 
   useEffect(() => {
     Promise.all([
@@ -26,20 +64,81 @@ export default function ScreenReview({ onNavigate }) {
     ]).then(([devs, udts]) => {
       setDevices(devs)
       setUdtMap(udts)
+      setOpenAreas(new Set(devs.map(areaOf)))
     }).finally(() => setLoading(false))
   }, [])
 
-  const udtNames = Object.keys(udtMap)
+  const udtNames    = Object.keys(udtMap)
+  const areaOptions = useMemo(() =>
+    [...new Set(devices.map(areaOf))].filter(Boolean).sort(), [devices])
+  const udtOptions  = useMemo(() =>
+    [...new Set(devices.map(d => d.udt).filter(Boolean))].sort(), [devices])
 
-  const startEdit = (d) => {
-    setEditing(d.idx)
-    setEditBuf({ path: d.path, tag: d.tag, udt: d.udt })
+  const devicesByArea = useMemo(() => {
+    const areaOrder = [...new Set(devices.map(areaOf))]
+
+    let filtered = devices
+    if (filter.udt    !== '') filtered = filtered.filter(d => d.udt === filter.udt)
+    if (filter.status !== '') filtered = filtered.filter(d => d.status === filter.status)
+
+    const groupMap = new Map(areaOrder.map(a => [a, []]))
+    for (const d of filtered) groupMap.get(areaOf(d)).push(d)
+
+    if (sort.col) {
+      for (const devs of groupMap.values()) {
+        devs.sort((a, b) => {
+          if (sort.col === 'sigs') {
+            const va = a.sigs ?? 0, vb = b.sigs ?? 0
+            return sort.dir === 'asc' ? va - vb : vb - va
+          }
+          const va = a[sort.col] ?? '', vb = b[sort.col] ?? ''
+          return sort.dir === 'asc'
+            ? String(va).localeCompare(String(vb))
+            : String(vb).localeCompare(String(va))
+        })
+      }
+    }
+
+    return areaOrder
+      .map(area => ({ area, devices: groupMap.get(area) }))
+      .filter(g => g.devices.length > 0)
+      .filter(g => filter.area === '' || g.area === filter.area)
+  }, [devices, filter, sort])
+
+  const getExpected = useCallback(
+    (udt) => udt ? countManifestSignals(udt, udtMap) : null,
+    [udtMap]
+  )
+
+  function toggleSort(col) {
+    setSort(s => s.col === col
+      ? { col, dir: s.dir === 'asc' ? 'desc' : 'asc' }
+      : { col, dir: 'asc' })
   }
+
+  function toggleArea(area) {
+    setOpenAreas(prev => {
+      const next = new Set(prev)
+      if (next.has(area)) next.delete(area)
+      else next.add(area)
+      return next
+    })
+  }
+
+  function sortArrow(col) {
+    if (sort.col !== col) return null
+    return <span style={{ marginLeft: 4, opacity: 0.7 }}>{sort.dir === 'asc' ? '↑' : '↓'}</span>
+  }
+
+  const startEdit  = (d) => { setEditing(d.idx); setEditBuf({ tag: d.tag, udt: d.udt }) }
   const cancelEdit = () => { setEditing(null); setEditBuf({}) }
 
   const saveEdit = async (d) => {
+    const tag  = editBuf.tag || d.tag
+    const area = areaOf(d)
+    const path = area ? `${area}.${tag}` : tag
     try {
-      const updated = await patch(`/devices/${d.idx}`, editBuf)
+      const updated = await patch(`/devices/${d.idx}`, { ...editBuf, tag, path })
       setDevices(prev => prev.map(x => x.idx === d.idx ? updated : x))
     } catch {}
     setEditing(null); setEditBuf({})
@@ -59,8 +158,8 @@ export default function ScreenReview({ onNavigate }) {
     } catch {}
   }
 
-  const resolved  = devices.filter(d => d.status === 'Resolved').length
-  const attention = devices.length - resolved
+  const resolved   = devices.filter(d => d.status === 'Resolved').length
+  const attention  = devices.length - resolved
   const canProceed = attention === 0 && devices.length > 0
 
   const rowBg = {
@@ -68,6 +167,30 @@ export default function ScreenReview({ onNavigate }) {
     Ambiguous:  'rgba(200,140,0,0.04)',
     Unresolved: 'rgba(220,38,38,0.04)',
   }
+
+  const sortThStyle = (col) => ({
+    padding: '8px 14px', textAlign: 'left',
+    fontSize: 11, fontWeight: 600,
+    color: col !== null && sort.col === col ? T.accent : T.textMuted,
+    letterSpacing: '0.06em', textTransform: 'uppercase',
+    borderBottom: `1px solid ${T.borderSubtle}`, background: T.base,
+    whiteSpace: 'nowrap', cursor: col !== null ? 'pointer' : 'default', userSelect: 'none',
+  })
+
+  const filterCellStyle = {
+    padding: '3px 14px 5px', background: T.base,
+    borderBottom: `1px solid ${T.border}`,
+  }
+
+  const filterSelectStyle = (active) => ({
+    background: T.elevated,
+    border: `1px solid ${T.border}`,
+    borderRadius: 3,
+    color: active ? T.textPrimary : T.textMuted,
+    fontSize: 10, fontFamily: 'inherit',
+    padding: '2px 6px', cursor: 'pointer', outline: 'none',
+    width: '100%',
+  })
 
   if (loading) return (
     <div style={{ padding: '40px 48px', display: 'flex', alignItems: 'center', gap: 8,
@@ -124,102 +247,239 @@ export default function ScreenReview({ onNavigate }) {
 
       <Card style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ overflowY: 'auto', flex: 1 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
               <tr>
-                <Th mono>Instance path</Th><Th mono>Tag name</Th><Th>UDT</Th>
-                <Th right>Signals</Th><Th>Status</Th><Th>Action</Th>
+                <th style={sortThStyle('tag')} onClick={() => toggleSort('tag')}>
+                  Device{sortArrow('tag')}
+                </th>
+                <th style={{ ...sortThStyle('udt'), width: 175 }} onClick={() => toggleSort('udt')}>
+                  Device type{sortArrow('udt')}
+                </th>
+                <th style={{ ...sortThStyle('sigs'), textAlign: 'right', width: 80 }} onClick={() => toggleSort('sigs')}>
+                  Signals{sortArrow('sigs')}
+                </th>
+                <th style={{ ...sortThStyle(null), cursor: 'default', width: 140 }}>Status</th>
+                <th style={{ ...sortThStyle(null), cursor: 'default', width: 160 }}>Action</th>
+              </tr>
+              <tr>
+                <td style={filterCellStyle}>
+                  <select
+                    value={filter.area}
+                    onChange={e => setFilter(f => ({ ...f, area: e.target.value }))}
+                    style={filterSelectStyle(filter.area !== '')}
+                  >
+                    <option value="">All areas</option>
+                    {areaOptions.map(a => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </td>
+                <td style={filterCellStyle}>
+                  <select
+                    value={filter.udt}
+                    onChange={e => setFilter(f => ({ ...f, udt: e.target.value }))}
+                    style={filterSelectStyle(filter.udt !== '')}
+                  >
+                    <option value="">All device types</option>
+                    {udtOptions.map(u => (
+                      <option key={u} value={u}>{deviceTypeLabel(u)}</option>
+                    ))}
+                  </select>
+                </td>
+                <td style={filterCellStyle} />
+                <td style={filterCellStyle}>
+                  <select
+                    value={filter.status}
+                    onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}
+                    style={filterSelectStyle(filter.status !== '')}
+                  >
+                    <option value="">All statuses</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Ambiguous">Ambiguous</option>
+                    <option value="Unresolved">Unresolved</option>
+                  </select>
+                </td>
+                <td style={filterCellStyle} />
               </tr>
             </thead>
             <tbody>
-              {devices.map(d => {
-                const isEditing = editing === d.idx
+              {devicesByArea.map(({ area, devices: groupDevices }) => {
+                const isOpen        = openAreas.has(area)
+                const grpResolved   = groupDevices.filter(d => d.status === 'Resolved').length
+                const grpAmbiguous  = groupDevices.filter(d => d.status === 'Ambiguous').length
+                const grpUnresolved = groupDevices.filter(d => d.status === 'Unresolved').length
                 return (
-                  <tr key={d.idx} style={{ background: rowBg[d.status] || 'transparent' }}>
-                    <Td mono>
-                      {isEditing
-                        ? <input value={editBuf.path || ''}
-                            onChange={e => setEditBuf(b => ({ ...b, path: e.target.value }))}
-                            style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
-                                     background: T.elevated, border: `1px solid ${T.accent}`,
-                                     borderRadius: 4, color: T.textPrimary,
-                                     padding: '3px 7px', outline: 'none', width: '100%' }} />
-                        : d.path}
-                    </Td>
-                    <Td mono>
-                      {isEditing
-                        ? <input value={editBuf.tag || ''} placeholder="e.g. XV01"
-                            onChange={e => setEditBuf(b => ({ ...b, tag: e.target.value }))}
-                            style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
-                                     background: T.elevated, border: `1px solid ${T.accent}`,
-                                     borderRadius: 4, color: T.textPrimary,
-                                     padding: '3px 7px', outline: 'none' }} />
-                        : <span style={{ color: d.tag ? T.textPrimary : T.textMuted }}>
-                            {d.tag || '—'}
-                          </span>
-                      }
-                    </Td>
-                    <Td>
-                      {isEditing || d.status === 'Unresolved' ? (
-                        <InlineSelect
-                          value={isEditing ? (editBuf.udt || '— select UDT —') : (d.udt || '— select UDT —')}
-                          onChange={v => {
-                            const udt = v === '— select UDT —' ? '' : v
-                            if (isEditing) setEditBuf(b => ({ ...b, udt }))
-                            else patchUdt(d, udt)
-                          }}
-                          options={['— select UDT —', ...udtNames]}
-                        />
-                      ) : (
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
-                          {d.udt}
-                        </span>
-                      )}
-                    </Td>
-                    <Td mono right>
-                      {(() => {
-                        const sigs = d.signals || []
-                        const mismatch = d.sigs > 0 && sigs.length === 0
-                        return (
-                          <button
-                            onClick={() => setSigModal({ device: d, signals: sigs, mismatch })}
-                            title={mismatch ? `${d.sigs} signal(s) reported but none resolved` : undefined}
-                            style={{ background: mismatch ? 'rgba(220,38,38,0.12)' : T.accentDim,
-                                     border: mismatch ? '1px solid rgba(220,38,38,0.4)' : 'none',
-                                     borderRadius: 4,
-                                     color: mismatch ? '#DC2626' : T.accent,
-                                     fontFamily: "'JetBrains Mono',monospace",
-                                     fontSize: 11, fontWeight: 700, padding: '2px 8px', cursor: 'pointer',
-                                     display: 'flex', alignItems: 'center', gap: 4 }}>
-                            {mismatch && <Icon name="warning" size={10} color="#DC2626" />}
-                            {d.sigs}
-                          </button>
-                        )
-                      })()}
-                    </Td>
-                    <Td><StatusPill status={d.status} /></Td>
-                    <Td>
-                      {isEditing ? (
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <Btn size="sm" onClick={() => saveEdit(d)}>Save</Btn>
-                          <Btn size="sm" variant="secondary" onClick={cancelEdit}>Cancel</Btn>
+                  <Fragment key={area}>
+                    <tr
+                      onClick={() => toggleArea(area)}
+                      style={{ cursor: 'pointer', userSelect: 'none', background: T.elevated }}
+                    >
+                      <td colSpan={5} style={{
+                        padding: '6px 14px',
+                        borderBottom: `1px solid ${T.border}`,
+                        borderTop: `1px solid ${T.border}`,
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <Icon
+                              name={isOpen ? 'chevronDown' : 'chevronRight'}
+                              size={12}
+                              color={T.textMuted}
+                            />
+                            <span style={{ fontSize: 11, fontWeight: 700, color: T.textPrimary,
+                                           letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                              {area || 'Root'}
+                            </span>
+                            <span style={{ fontSize: 11, color: T.textMuted }}>
+                              {groupDevices.length} device{groupDevices.length !== 1 ? 's' : ''}
+                            </span>
+                          </div>
+                          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                            {grpResolved > 0 && (
+                              <span style={{ fontSize: 10, color: T.green, fontWeight: 600,
+                                             letterSpacing: '0.04em' }}>
+                                {grpResolved} resolved
+                              </span>
+                            )}
+                            {grpAmbiguous > 0 && (
+                              <span style={{ fontSize: 10, color: T.amber, fontWeight: 600,
+                                             letterSpacing: '0.04em' }}>
+                                {grpAmbiguous} ambiguous
+                              </span>
+                            )}
+                            {grpUnresolved > 0 && (
+                              <span style={{ fontSize: 10, color: T.red, fontWeight: 600,
+                                             letterSpacing: '0.04em' }}>
+                                {grpUnresolved} unresolved
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      ) : d.status === 'Ambiguous' ? (
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <Btn size="sm" onClick={() => confirmResolved(d)}>Confirm</Btn>
-                          <Btn size="sm" variant="secondary" onClick={() => startEdit(d)}>Edit</Btn>
-                        </div>
-                      ) : d.status === 'Resolved' ? (
-                        <Btn size="sm" variant="ghost" icon="settings" onClick={() => startEdit(d)}>
-                          Edit
-                        </Btn>
-                      ) : (
-                        <Btn size="sm" variant="secondary" icon="settings" onClick={() => startEdit(d)}>
-                          Edit
-                        </Btn>
-                      )}
-                    </Td>
-                  </tr>
+                      </td>
+                    </tr>
+
+                    {isOpen && groupDevices.map(d => {
+                      const isEditing      = editing === d.idx
+                      const sigs           = d.signals || []
+                      const ioMismatch     = d.sigs > 0 && sigs.length === 0
+                      const exp            = getExpected(d.udt)
+                      const manifestMismatch = exp !== null && d.sigs !== exp
+                      return (
+                        <tr key={d.idx} style={{ background: rowBg[d.status] || 'transparent' }}>
+                          <Td mono>
+                            {isEditing
+                              ? <input value={editBuf.tag || ''} placeholder="e.g. XV01"
+                                  onChange={e => setEditBuf(b => ({ ...b, tag: e.target.value }))}
+                                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                                           background: T.elevated, border: `1px solid ${T.accent}`,
+                                           borderRadius: 4, color: T.textPrimary,
+                                           padding: '3px 7px', outline: 'none',
+                                           width: '100%', boxSizing: 'border-box' }} />
+                              : <span style={{ color: d.tag ? T.textPrimary : T.textMuted }}>
+                                  {d.tag || '—'}
+                                </span>
+                            }
+                          </Td>
+                          <Td>
+                            {isEditing || d.status === 'Unresolved' ? (() => {
+                              const matchingUdts = udtNames.filter(u => countManifestSignals(u, udtMap) === d.sigs)
+                              const otherUdts    = udtNames.filter(u => countManifestSignals(u, udtMap) !== d.sigs)
+                              return (
+                                <select
+                                  value={isEditing ? (editBuf.udt || '') : (d.udt || '')}
+                                  onChange={e => {
+                                    const udt = e.target.value
+                                    if (isEditing) setEditBuf(b => ({ ...b, udt }))
+                                    else patchUdt(d, udt)
+                                  }}
+                                  style={{
+                                    background: T.elevated, border: `1px solid ${T.border}`,
+                                    borderRadius: 4, color: T.textPrimary,
+                                    fontFamily: 'inherit', fontSize: 12,
+                                    padding: '3px 6px', cursor: 'pointer', outline: 'none',
+                                    width: '100%', boxSizing: 'border-box',
+                                  }}
+                                >
+                                  <option value="">— select type —</option>
+                                  {matchingUdts.length > 0 && (
+                                    <optgroup label="Matching types">
+                                      {matchingUdts.map(u => (
+                                        <option key={u} value={u}>{deviceTypeLabel(u)}</option>
+                                      ))}
+                                    </optgroup>
+                                  )}
+                                  {otherUdts.length > 0 && (
+                                    <optgroup label="Other">
+                                      {otherUdts.map(u => (
+                                        <option key={u} value={u}>{deviceTypeLabel(u)}</option>
+                                      ))}
+                                    </optgroup>
+                                  )}
+                                </select>
+                              )
+                            })() : (
+                              <span style={{ fontSize: 13, color: T.textPrimary }}>
+                                {deviceTypeLabel(d.udt)}
+                              </span>
+                            )}
+                          </Td>
+                          <Td mono right>
+                            {(() => {
+                              const color  = ioMismatch ? '#DC2626' : manifestMismatch ? T.amber : T.accent
+                              const bg     = ioMismatch     ? 'rgba(220,38,38,0.12)'
+                                           : manifestMismatch ? 'rgba(200,140,0,0.10)'
+                                           : T.accentDim
+                              const border = ioMismatch     ? '1px solid rgba(220,38,38,0.4)'
+                                           : manifestMismatch ? `1px solid rgba(200,140,0,0.35)`
+                                           : 'none'
+                              const title  = ioMismatch
+                                ? `${d.sigs} signal(s) reported but none resolved in IO list`
+                                : manifestMismatch
+                                  ? `Signal count mismatch: device has ${d.sigs}, library expects ${exp} for ${d.udt}`
+                                  : undefined
+                              return (
+                                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                                  <button
+                                    onClick={() => setSigModal({ device: d, signals: sigs, ioMismatch, exp, manifestMismatch })}
+                                    title={title}
+                                    style={{ background: bg, border, borderRadius: 4,
+                                             color, fontFamily: "'JetBrains Mono',monospace",
+                                             fontSize: 11, fontWeight: 700, padding: '2px 8px', cursor: 'pointer',
+                                             display: 'flex', alignItems: 'center', gap: 4 }}>
+                                    {(ioMismatch || manifestMismatch) && (
+                                      <Icon name="warning" size={10} color={color} />
+                                    )}
+                                    {d.sigs}
+                                  </button>
+                                </div>
+                              )
+                            })()}
+                          </Td>
+                          <Td><StatusPill status={d.status} /></Td>
+                          <Td>
+                            {isEditing ? (
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <Btn size="sm" onClick={() => saveEdit(d)}>Save</Btn>
+                                <Btn size="sm" variant="secondary" onClick={cancelEdit}>Cancel</Btn>
+                              </div>
+                            ) : d.status === 'Ambiguous' ? (
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <Btn size="sm" onClick={() => confirmResolved(d)}>Confirm</Btn>
+                                <Btn size="sm" variant="secondary" onClick={() => startEdit(d)}>Edit</Btn>
+                              </div>
+                            ) : d.status === 'Resolved' ? (
+                              <Btn size="sm" variant="ghost" icon="settings" onClick={() => startEdit(d)}>
+                                Edit
+                              </Btn>
+                            ) : (
+                              <Btn size="sm" variant="secondary" icon="settings" onClick={() => startEdit(d)}>
+                                Edit
+                              </Btn>
+                            )}
+                          </Td>
+                        </tr>
+                      )
+                    })}
+                  </Fragment>
                 )
               })}
             </tbody>
@@ -256,7 +516,7 @@ export default function ScreenReview({ onNavigate }) {
                     {sigModal.device.path}
                   </span>
                 </div>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                   {sigModal.device.tag && (
                     <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: T.accent }}>
                       {sigModal.device.tag}
@@ -264,6 +524,17 @@ export default function ScreenReview({ onNavigate }) {
                   )}
                   {sigModal.device.udt && (
                     <span style={{ fontSize: 11, color: T.textMuted }}>→ {sigModal.device.udt}</span>
+                  )}
+                  {sigModal.exp !== null && (
+                    <span style={{
+                      fontSize: 11,
+                      color: sigModal.manifestMismatch ? T.amber : T.textMuted,
+                      fontFamily: "'JetBrains Mono',monospace",
+                    }}>
+                      {sigModal.manifestMismatch
+                        ? `⚠ ${sigModal.device.sigs} signals (library expects ${sigModal.exp})`
+                        : `${sigModal.device.sigs} / ${sigModal.exp} signals ✓`}
+                    </span>
                   )}
                 </div>
               </div>
@@ -274,7 +545,7 @@ export default function ScreenReview({ onNavigate }) {
             </div>
 
             <div style={{ overflowY: 'auto' }}>
-              {sigModal.mismatch && (
+              {sigModal.ioMismatch && (
                 <div style={{ margin: '12px 20px 0', padding: '8px 12px',
                               background: 'rgba(220,38,38,0.08)',
                               border: '1px solid rgba(220,38,38,0.25)', borderRadius: 6,
@@ -285,6 +556,20 @@ export default function ScreenReview({ onNavigate }) {
                     in the loaded IO list. The instance path may be mismatched — verify the
                     <code style={{ fontFamily: "'JetBrains Mono',monospace", margin: '0 4px' }}>Instance</code>
                     column for rows assigned to <code style={{ fontFamily: "'JetBrains Mono',monospace" }}>{sigModal.device.path}</code>.
+                  </span>
+                </div>
+              )}
+              {sigModal.manifestMismatch && !sigModal.ioMismatch && (
+                <div style={{ margin: '12px 20px 0', padding: '8px 12px',
+                              background: 'rgba(200,140,0,0.08)',
+                              border: '1px solid rgba(200,140,0,0.25)', borderRadius: 6,
+                              fontSize: 12, color: T.amber, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                  <Icon name="warning" size={14} color={T.amber} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>
+                    Signal count mismatch: plant.json has {sigModal.device.sigs} signal(s) but the library
+                    expects {sigModal.exp} for{' '}
+                    <code style={{ fontFamily: "'JetBrains Mono',monospace", margin: '0 2px' }}>{sigModal.device.udt}</code>.
+                    Check device wiring in plant.json or update the UDT assignment.
                   </span>
                 </div>
               )}

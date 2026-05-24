@@ -107,11 +107,11 @@ def _resolve_devices(rows) -> list[DeviceEntry]:
                         and (r.instance.split(".")[0] if r.instance else "") == top)
         path = f"{row.area}.{top}" if row.area else top
         status = "Resolved" if udt else "Unresolved"
-        entries.append(DeviceEntry(idx=idx, path=path, tag=top, udt=udt, sigs=sig_count, status=status))
+        entries.append(DeviceEntry(idx=idx, path=path, tag=top, area=row.area or "", udt=udt, sigs=sig_count, status=status))
         idx += 1
 
     return entries
 
 
 def _entry_to_dict(d: DeviceEntry) -> dict:
-    return {"idx": d.idx, "path": d.path, "tag": d.tag, "udt": d.udt, "sigs": d.sigs, "status": d.status}
+    return {"idx": d.idx, "path": d.path, "tag": d.tag, "area": d.area, "udt": d.udt, "sigs": d.sigs, "status": d.status}

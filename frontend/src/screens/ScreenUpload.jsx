@@ -3,7 +3,6 @@ import { useTheme } from '../theme'
 import { upload, del } from '../api/client'
 import Icon from '../components/Icon'
 import Btn from '../components/Btn'
-import { Th, Td } from '../components/Table'
 
 export default function ScreenUpload({ onNavigate, onPlantLoaded, onAmlData }) {
   const { T } = useTheme()
@@ -121,51 +120,37 @@ export default function ScreenUpload({ onNavigate, onPlantLoaded, onAmlData }) {
 
       {plantData && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
-            {[
-              { label: 'Project',    value: plantData.project_name },
-              { label: 'Areas',      value: plantData.area_count },
-              { label: 'Devices',    value: plantData.device_count },
-              { label: 'Signals',    value: plantData.signal_count },
-              { label: 'Resolved',   value: (plantData.devices || []).filter(d => d.status === 'Resolved').length },
-              { label: 'Unresolved', value: (plantData.devices || []).filter(d => d.status !== 'Resolved').length },
-            ].map(({ label, value }) => (
-              <div key={label} style={{ padding: '12px 16px', background: T.elevated, borderRadius: 8,
-                                        border: `1px solid ${T.border}` }}>
-                <div style={{ fontSize: 10, fontWeight: 600, color: T.textMuted,
-                              textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
-                  {label}
-                </div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: T.textPrimary,
-                              fontFamily: "'JetBrains Mono',monospace" }}>
-                  {value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {(plantData.devices || []).length > 0 && (
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr><Th>Path</Th><Th>UDT</Th><Th># Signals</Th><Th>Status</Th></tr>
-              </thead>
-              <tbody>
-                {plantData.devices.map((d, i) => (
-                  <tr key={i}>
-                    <Td mono>{d.path}</Td>
-                    <Td mono muted>{d.udt || '—'}</Td>
-                    <Td mono>{d.sigs}</Td>
-                    <Td>
-                      <span style={{ fontSize: 11, fontWeight: 700,
-                                     color: d.status === 'Resolved' ? T.green : T.red }}>
-                        {d.status}
-                      </span>
-                    </Td>
-                  </tr>
+          {(() => {
+            const resolved   = (plantData.devices || []).filter(d => d.status === 'Resolved').length
+            const attention  = (plantData.devices || []).filter(d => d.status !== 'Resolved').length
+            const stats = [
+              { label: 'Project',       value: plantData.project_name, color: null },
+              { label: 'Areas',         value: plantData.area_count,   color: null },
+              { label: 'Devices',       value: plantData.device_count, color: null },
+              { label: 'Signals',       value: plantData.signal_count, color: null },
+              { label: 'Resolved',      value: resolved,               color: resolved > 0 ? T.green : T.textMuted },
+              { label: 'Need attention',value: attention,              color: attention > 0 ? T.amber : T.textMuted },
+            ]
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                {stats.map(({ label, value, color }) => (
+                  <div key={label} style={{ padding: '12px 16px', background: T.elevated, borderRadius: 8,
+                                            border: `1px solid ${T.border}` }}>
+                    <div style={{ fontSize: 10, fontWeight: 600, color: T.textMuted,
+                                  textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+                      {label}
+                    </div>
+                    <div style={{ fontSize: 20, fontWeight: 700,
+                                  color: color ?? T.textPrimary,
+                                  fontFamily: "'JetBrains Mono',monospace" }}>
+                      {value}
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          )}
+              </div>
+            )
+          })()}
+
         </>
       )}
 

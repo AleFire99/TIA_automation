@@ -10,6 +10,7 @@ class DeviceEntry:
     idx: int
     path: str          # e.g. TR01.XV01
     tag: str           # e.g. XV01
+    area: str          # e.g. TR01 ("" = root area)
     udt: str           # e.g. UDT_SS_Valve
     sigs: int
     status: str        # Resolved | Ambiguous | Unresolved
