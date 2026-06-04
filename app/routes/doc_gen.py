@@ -91,29 +91,43 @@ def generate_network():
 
 
 @router.post("/docs/acceptance-cert")
-def generate_acceptance_cert(language: str = "EN"):
-    """Generate acceptance certificate Excel from current plant.json session."""
+def generate_acceptance_cert(language: str = "EN", fmt: str = "xlsx"):
+    """Generate acceptance certificate from current plant.json session.
+
+    fmt: "xlsx" (default) or "pdf"
+    """
     _require_plant()
     if language.upper() not in ("EN", "IT"):
         raise HTTPException(400, "language must be EN or IT")
+    if fmt not in ("xlsx", "pdf"):
+        raise HTTPException(400, "fmt must be xlsx or pdf")
     _OUT_DIR.mkdir(exist_ok=True)
 
     plant_tmp = _plant_tmp_path()
     try:
         from tools.doc_gen.acceptance_cert.bridge import generate_from_plant
-        xlsx_path = generate_from_plant(
+        out_path = generate_from_plant(
             plant_path=plant_tmp,
             output_dir=_OUT_DIR,
             language=language.upper(),
+            fmt=fmt,
         )
+    except RuntimeError as exc:
+        raise HTTPException(500, f"PDF generation failed: {exc}")
     except Exception as exc:
         raise HTTPException(500, f"Acceptance certificate generation failed: {exc}")
     finally:
         plant_tmp.unlink(missing_ok=True)
 
     project_name = session.plant_model.get("project", {}).get("name", "project")
+    if fmt == "pdf":
+        return FileResponse(
+            path=str(out_path),
+            filename=f"{project_name}_AC.pdf",
+            media_type="application/pdf",
+        )
     return FileResponse(
-        path=str(xlsx_path),
+        path=str(out_path),
         filename=f"{project_name}_AC.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )

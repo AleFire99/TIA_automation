@@ -141,27 +141,26 @@ def plant_to_project_yaml(plant: dict, language: str = "EN") -> dict:
     })
     section += 1
 
-    for cpu in proj.get("cpus", []):
-        for area in cpu.get("areas", []):
-            area_name = area.get("name", "")
-            components: list[dict] = []
+    for area in proj.get("areas", []):
+        area_name = area.get("name", "")
+        components: list[dict] = []
 
-            for device in area.get("devices", []):
-                comp = _build_component_entry(device, area_name)
-                if comp:
-                    components.append(comp)
+        for device in area.get("devices", []):
+            comp = _build_component_entry(device, area_name)
+            if comp:
+                components.append(comp)
 
-            if not components:
-                continue
+        if not components:
+            continue
 
-            areas.append({
-                "area_id": area_name or cpu["name"],
-                "title_en": area.get("description") or area_name or cpu["name"],
-                "title_it": area.get("description") or area_name or cpu["name"],
-                "section": section,
-                "components": components,
-            })
-            section += 1
+        areas.append({
+            "area_id": area_name,
+            "title_en": area.get("description") or area_name,
+            "title_it": area.get("description") or area_name,
+            "section": section,
+            "components": components,
+        })
+        section += 1
 
     # Always append software verification section
     areas.append({
@@ -180,10 +179,12 @@ def generate_from_plant(
     output_dir: Path,
     language: str = "EN",
     dry_run: bool = False,
+    fmt: str = "xlsx",
 ) -> Path:
     """
-    Full pipeline: plant.json → project YAML → acceptance cert xlsx.
-    Returns path to generated xlsx (or project YAML if dry_run).
+    Full pipeline: plant.json → project YAML → acceptance cert file.
+    fmt: "xlsx" (default) or "pdf".
+    Returns path to generated file (or project YAML if dry_run).
     """
     plant = load_plant_json(plant_path)
     proj_yaml = plant_to_project_yaml(plant, language=language)
@@ -205,6 +206,12 @@ def generate_from_plant(
     ac_generate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ac_generate)
 
+    if fmt == "pdf":
+        out_path = output_dir / f"{project_name}_AC.pdf"
+        ac_generate.write_pdf(proj_yaml, out_path)
+        print(f"Acceptance certificate written: {out_path}")
+        return out_path
+
     xlsx_path = output_dir / f"{project_name}_AC.xlsx"
     ac_generate.write_excel(proj_yaml, xlsx_path)
     print(f"Acceptance certificate written: {xlsx_path}")
@@ -216,7 +223,9 @@ def main() -> None:
     parser.add_argument("--plant", required=True, help="Path to plant.json")
     parser.add_argument("--output", default="output", help="Output directory (default: output/)")
     parser.add_argument("--language", choices=["EN", "IT"], default="EN")
-    parser.add_argument("--dry-run", action="store_true", help="Write project YAML only, skip xlsx generation")
+    parser.add_argument("--format", choices=["xlsx", "pdf"], default="xlsx", dest="fmt",
+                        help="Output format: xlsx (default) or pdf")
+    parser.add_argument("--dry-run", action="store_true", help="Write project YAML only, skip generation")
     args = parser.parse_args()
 
     plant_path = Path(args.plant)
@@ -228,6 +237,7 @@ def main() -> None:
         output_dir=Path(args.output),
         language=args.language,
         dry_run=args.dry_run,
+        fmt=args.fmt,
     )
     print(f"Done: {result}")
 

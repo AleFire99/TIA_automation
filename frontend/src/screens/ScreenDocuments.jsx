@@ -40,6 +40,7 @@ export default function ScreenDocuments({ onNavigate }) {
   const [errors, setErrors]     = useState({})
   const [busy, setBusy]         = useState({})
   const [language, setLanguage] = useState('EN')
+  const [acFormat, setAcFormat] = useState('xlsx')
   const [specFormat, setSpecFormat] = useState('md')
   const [specLang, setSpecLang] = useState('it')
 
@@ -91,20 +92,23 @@ export default function ScreenDocuments({ onNavigate }) {
       title: 'Acceptance Certificate',
       description: 'Commissioning checklist — hardware, presetting, software, and performance blocks per component.',
       icon: 'check',
-      format: '.xlsx',
+      format: acFormat === 'pdf' ? '.pdf' : '.xlsx',
       extra: (
-        <div style={{ display: 'flex', gap: 1, borderRadius: 6, overflow: 'hidden',
-                      border: `1px solid ${T.border}` }}>
-          {['EN', 'IT'].map(lang => (
-            <button key={lang} onClick={() => setLanguage(lang)} style={{
-              padding: '4px 10px', background: language === lang ? T.accent : T.elevated,
-              color: language === lang ? '#fff' : T.textSecondary,
-              border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
-            }}>{lang}</button>
-          ))}
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 1, borderRadius: 6, overflow: 'hidden',
+                        border: `1px solid ${T.border}` }}>
+            {['EN', 'IT'].map(lang => (
+              <button key={lang} onClick={() => setLanguage(lang)} style={{
+                padding: '4px 10px', background: language === lang ? T.accent : T.elevated,
+                color: language === lang ? '#fff' : T.textSecondary,
+                border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+              }}>{lang}</button>
+            ))}
+          </div>
+          <FormatToggle value={acFormat} onChange={setAcFormat} options={['xlsx', 'pdf']} />
         </div>
       ),
-      onGenerate: () => generate('ac', `/docs/acceptance-cert?language=${language}`),
+      onGenerate: () => generate('ac', `/docs/acceptance-cert?language=${language}&fmt=${acFormat}`),
     },
   ]
 
