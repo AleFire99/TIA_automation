@@ -76,8 +76,9 @@ async def run_pipeline():
             yield _event({"type": "step_start", "key": "parse", "label": "Parse IO list"})
             t0 = time.monotonic()
             rows = session.parsed_rows
+            src = session.xlsx_path.name if session.xlsx_path else "session"
             yield _event({"type": "log", "level": "INFO",
-                          "text": f"Loaded {len(rows)} IO rows from {session.xlsx_path.name}"})
+                          "text": f"Loaded {len(rows)} IO rows from {src}"})
             await asyncio.sleep(0)
             yield _event({"type": "step_done", "key": "parse",
                           "elapsed": f"{time.monotonic()-t0:.1f}s"})

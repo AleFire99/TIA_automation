@@ -143,7 +143,7 @@ def _resolve_devices(rows) -> list[StateDevice]:
             if rx.instance and rx.instance.split(".")[0] == top_dev and rx.cpu == r.cpu
         )
         status = "Resolved" if udt else "Unresolved"
-        entry = StateDevice(idx=idx, path=path, tag=top_dev, udt=udt, sigs=sigs, status=status)
+        entry = StateDevice(idx=idx, path=path, tag=top_dev, area=r.area, udt=udt, sigs=sigs, status=status)
         seen[key] = entry
         idx += 1
 
