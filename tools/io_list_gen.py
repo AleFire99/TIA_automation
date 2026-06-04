@@ -45,6 +45,23 @@ _CELL_FONT = Font(name="Calibri", size=10)
 _THIN = Side(style="thin", color="CCCCCC")
 _BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 
+_IO_TYPE_ORDER = ["DI", "DO", "AI", "AO"]
+
+_SECTION_LABELS = {
+    "DI": "Digital Inputs (DI)",
+    "DO": "Digital Outputs (DO)",
+    "AI": "Analog Inputs (AI)",
+    "AO": "Analog Outputs (AO)",
+}
+
+_SECTION_FILLS = {
+    "DI": PatternFill("solid", fgColor="F5C6C6"),
+    "DO": PatternFill("solid", fgColor="D4C6F5"),
+    "AI": PatternFill("solid", fgColor="FDECC8"),
+    "AO": PatternFill("solid", fgColor="C6F0D6"),
+}
+_SECTION_FONT = Font(bold=True, name="Calibri", size=10)
+
 
 def _dev_path(r: Row) -> str:
     top = r.instance.split(".")[0] if r.instance else ""
@@ -56,7 +73,9 @@ def _row_to_dict(
     headers: list[str],
     has_assignments: bool,
     assignments: dict,
+    addresses: dict | None = None,
 ) -> dict:
+    addr = (addresses or {}).get(r.tag_name) or r.address or ""
     if has_assignments:
         asgn = assignments.get(_dev_path(r), {})
         return {
@@ -70,7 +89,7 @@ def _row_to_dict(
             "Tag_Table": r.tag_table,
             "IO_Type": r.io_type,
             "Data_Type": r.data_type,
-            "Address": r.address or "",
+            "Address": addr,
             "Comment": r.comment,
         }
     else:
@@ -84,7 +103,7 @@ def _row_to_dict(
             "Tag_Table": r.tag_table,
             "IO_Type": r.io_type,
             "Data_Type": r.data_type,
-            "Address": r.address or "",
+            "Address": addr,
             "Comment": r.comment,
         }
 
@@ -127,8 +146,9 @@ def _write_data_row(
     has_assignments: bool,
     assignments: dict,
     engineer_cols: set[int],
+    addresses: dict | None = None,
 ) -> None:
-    d = _row_to_dict(r, headers, has_assignments, assignments)
+    d = _row_to_dict(r, headers, has_assignments, assignments, addresses)
     for col, h in enumerate(headers, 1):
         val = d[h]
         cell = ws.cell(row=row_idx, column=col, value=val)
@@ -138,10 +158,23 @@ def _write_data_row(
             cell.fill = _LIGHT_BLUE
 
 
-def _write_spare_row(ws, row_idx: int, headers: list[str]) -> None:
+def _write_spare_row(ws, row_idx: int, headers: list[str], io_type: str = "") -> None:
     for col, h in enumerate(headers, 1):
-        cell = ws.cell(row=row_idx, column=col, value="SPARE" if h == "Comment" else "")
+        val = "SPARE" if h == "Comment" else (io_type if h == "IO_Type" else "")
+        cell = ws.cell(row=row_idx, column=col, value=val)
         cell.font = _CELL_FONT
+        cell.border = _BORDER
+        if h in ("CPU", "Tag_Table", "Address", "JB") and not val:
+            cell.fill = _LIGHT_BLUE
+
+
+def _write_section_header(ws, row_idx: int, headers: list[str], io_type: str) -> None:
+    label = _SECTION_LABELS.get(io_type, io_type)
+    fill = _SECTION_FILLS.get(io_type, PatternFill("solid", fgColor="EEEEEE"))
+    for col in range(1, len(headers) + 1):
+        cell = ws.cell(row=row_idx, column=col, value=(label if col == 1 else ""))
+        cell.fill = fill
+        cell.font = _SECTION_FONT
         cell.border = _BORDER
 
 
@@ -152,6 +185,7 @@ def generate_io_list(
     jb_config: dict | None = None,
     device_order: dict | None = None,
     spares: dict | None = None,
+    addresses: dict | None = None,
 ) -> int:
     """Generate io_list.xlsx from plant.json.
 
@@ -189,19 +223,34 @@ def generate_io_list(
         else list(rows)
     )
 
-    row_count = 0
-    for item in ordered:
-        row_idx = row_count + 2
-        if item is None:
-            _write_spare_row(ws, row_idx, headers)
-        else:
-            _write_data_row(ws, row_idx, item, headers, has_assignments, assignments or {}, engineer_cols)
-        row_count += 1
+    from collections import defaultdict
+    real_rows = [r for r in ordered if r is not None]
+    spare_rows = [r for r in ordered if r is None]
+    by_type: dict[str, list[Row]] = defaultdict(list)
+    for r in real_rows:
+        by_type[r.io_type].append(r)
+
+    row_idx = 2
+    n = 0
+    for io_type in _IO_TYPE_ORDER:
+        section = by_type.get(io_type, [])
+        if not section:
+            continue
+        _write_section_header(ws, row_idx, headers, io_type)
+        row_idx += 1
+        for r in section:
+            _write_data_row(ws, row_idx, r, headers, has_assignments, assignments or {}, engineer_cols, addresses)
+            row_idx += 1
+            n += 1
+    for _ in spare_rows:
+        _write_spare_row(ws, row_idx, headers)
+        row_idx += 1
+        n += 1
 
     ws.freeze_panes = "A2"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
-    return row_count
+    return n
 
 
 def generate_io_list_csv(
@@ -210,6 +259,7 @@ def generate_io_list_csv(
     jb_config: dict | None = None,
     device_order: dict | None = None,
     spares: dict | None = None,
+    addresses: dict | None = None,
 ) -> str:
     """Generate IO list as CSV string. Same logic as xlsx but no styling."""
     import io
@@ -227,15 +277,26 @@ def generate_io_list_csv(
         else list(rows)
     )
 
+    from collections import defaultdict
+    real_rows = [r for r in ordered if r is not None]
+    spare_rows = [r for r in ordered if r is None]
+    by_type: dict[str, list] = defaultdict(list)
+    for r in real_rows:
+        by_type[r.io_type].append(r)
+
     buf = io.StringIO()
     writer = csv_mod.DictWriter(buf, fieldnames=headers, lineterminator="\r\n")
     writer.writeheader()
 
-    for item in ordered:
-        if item is None:
-            writer.writerow({h: ("SPARE" if h == "Comment" else "") for h in headers})
-        else:
-            writer.writerow(_row_to_dict(item, headers, has_assignments, assignments or {}))
+    for io_type in _IO_TYPE_ORDER:
+        section = by_type.get(io_type, [])
+        if not section:
+            continue
+        writer.writerow({h: (_SECTION_LABELS[io_type] if h == headers[0] else "") for h in headers})
+        for r in section:
+            writer.writerow(_row_to_dict(r, headers, has_assignments, assignments or {}, addresses))
+    for _ in spare_rows:
+        writer.writerow({h: ("SPARE" if h == "Comment" else "") for h in headers})
 
     return buf.getvalue()
 

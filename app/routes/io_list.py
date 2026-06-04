@@ -67,12 +67,13 @@ def io_list_designer():
 
     return {
         "devices": devices,
-        "cpus": session.io_cpu_list,                          # engineer-defined list
-        "aml_stations": _format_aml_stations(session.aml_stations),  # for import button
+        "cpus": session.io_cpu_list,
+        "aml_stations": _format_aml_stations(session.aml_stations),
         "assignments": session.io_assignments,
         "jb_config": session.jb_config,
         "device_order": session.io_device_order,
         "spares": session.io_spares,
+        "addresses": session.io_addresses,
     }
 
 
@@ -86,6 +87,8 @@ async def save_assignments(request: Request):
     session.io_spares = body.get("spares", {})
     if "cpu_list" in body:
         session.io_cpu_list = body["cpu_list"]
+    if "addresses" in body:
+        session.io_addresses = body["addresses"]
     return {"ok": True}
 
 
@@ -107,13 +110,14 @@ def download_io_list(format: str = "xlsx"):
     jb_config = session.jb_config if session.jb_config else None
     device_order = session.io_device_order if session.io_device_order else None
     spares = session.io_spares if session.io_spares else None
+    addresses = session.io_addresses if session.io_addresses else None
 
     try:
         if format == "csv":
             from tools.io_list_gen import generate_io_list_csv
             csv_str = generate_io_list_csv(
                 plant_path, assignments=assignments, jb_config=jb_config,
-                device_order=device_order, spares=spares,
+                device_order=device_order, spares=spares, addresses=addresses,
             )
             return Response(
                 content=csv_str.encode("utf-8"),
@@ -128,7 +132,7 @@ def download_io_list(format: str = "xlsx"):
             generate_io_list(
                 plant_path, out_path,
                 assignments=assignments, jb_config=jb_config,
-                device_order=device_order, spares=spares,
+                device_order=device_order, spares=spares, addresses=addresses,
             )
             return FileResponse(
                 path=str(out_path),

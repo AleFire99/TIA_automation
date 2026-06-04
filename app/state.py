@@ -48,6 +48,7 @@ class Session:
     io_device_order: dict = field(default_factory=dict)  # {cpu: {jb: [device_paths]}}
     io_spares: dict = field(default_factory=dict)        # {cpu: {jb: N}}
     io_cpu_list: list = field(default_factory=list)      # [{name, model, ip}] engineer-defined
+    io_addresses: dict = field(default_factory=dict)     # {tag_name: "%I0.0"} engineer-assigned
 
 
 # Module-level singleton — replaced on new upload
