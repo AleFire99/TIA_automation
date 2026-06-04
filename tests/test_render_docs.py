@@ -35,11 +35,14 @@ def test_spec_has_device_table(plant, tmp_path):
     assert "UDT_SS_Valve" in content
 
 
-def test_spec_has_signals(plant, tmp_path):
+def test_spec_has_appendix(plant, tmp_path):
     out = tmp_path / "spec.md"
     render_document(SPEC_TEMPLATE, plant, EMPTY_MANIFEST, out)
     content = out.read_text(encoding="utf-8")
-    assert "TR01.XV01.ZSL" in content
+    # Instrument appendixes with full Italian subsections
+    assert "Appendice A" in content
+    assert "Segnali di Controllo" in content
+    assert "Allarmi" in content
 
 
 def test_network_renders(plant, tmp_path):

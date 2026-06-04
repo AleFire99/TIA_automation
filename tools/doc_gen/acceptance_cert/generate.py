@@ -380,6 +380,40 @@ def write_excel(config: dict, out_path: Path):
     wb.save(out_path)
 
 
+# ── PDF writer ───────────────────────────────────────────────────────────────
+
+def write_pdf(config: dict, out_path: Path):
+    """Write acceptance certificate as PDF via pandoc + xelatex (English)."""
+    import shutil
+    import subprocess
+    import tempfile
+    if not shutil.which("pandoc"):
+        raise RuntimeError("pandoc not found — install from https://pandoc.org")
+    en_areas = _build_areas(config, "EN")
+    with tempfile.NamedTemporaryFile(suffix=".md", delete=False, mode="w", encoding="utf-8") as f:
+        md_path = Path(f.name)
+    try:
+        write_md(config, en_areas, md_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        result = subprocess.run(
+            [
+                "pandoc", str(md_path),
+                "--output", str(out_path),
+                "--pdf-engine", "xelatex",
+                "--variable", "geometry:landscape,a4paper,top=12mm,bottom=12mm,left=10mm,right=10mm",
+                "--variable", "fontsize=8pt",
+                "--variable", "mainfont=Calibri",
+                "--columns=120",
+            ],
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            stderr = result.stderr.decode("utf-8", errors="replace")
+            raise RuntimeError(f"pandoc failed (exit {result.returncode}):\n{stderr}")
+    finally:
+        md_path.unlink(missing_ok=True)
+
+
 # ── HTML writer ──────────────────────────────────────────────────────────────
 
 _HTML_CSS = """

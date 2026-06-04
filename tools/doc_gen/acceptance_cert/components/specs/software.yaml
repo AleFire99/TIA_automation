@@ -11,16 +11,16 @@ hardware:
   rows:
     - type: check
       text_en: Test of manual commands with feedback
-      text_it: ""
+      text_it: Test dei comandi manuali con feedback
     - type: check
       text_en: Test of automatic start sequence
-      text_it: ""
+      text_it: Test della sequenza di avvio automatico
     - type: check
       text_en: Test of automatic stop sequence
-      text_it: ""
+      text_it: Test della sequenza di arresto automatico
     - type: check
       text_en: Test of alarms and interlocks
-      text_it: ""
+      text_it: Test degli allarmi e degli interblocchi
 
 presetting:
   rows: []

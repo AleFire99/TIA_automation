@@ -1,0 +1,53 @@
+udt: UDT_Filter_2_sleeves
+category: Filtri
+category_order: 4
+udt_order: 2
+label: "Pulitore Filtro — 2 Maniche"
+
+overview: |
+  Il pulitore filtro a 2 maniche genera impulsi alternati di aria compressa tramite
+  due elettrovalvole (`XYA`, `XYB`) per pulire un filtro a doppia manica. Le maniche
+  vengono pulsate in sequenza — mai simultaneamente — per minimizzare il calo di
+  pressione nell'accumulatore e garantire una pulizia efficace di ciascuna manica.
+  Non è presente alcun feedback di posizione — il sistema è ad anello aperto.
+
+signals:
+  outputs:
+    - tag: XYA
+      type: "Uscita — Bool"
+      description: "Solenoide manica A"
+      true: "Impulso attivo sulla manica A"
+      false: "Manica A inattiva"
+    - tag: XYB
+      type: "Uscita — Bool"
+      description: "Solenoide manica B"
+      true: "Impulso attivo sulla manica B"
+      false: "Manica B inattiva"
+
+parameters:
+  - name: "pulse_duration"
+    description: "Durata di ogni impulso d'aria per manica"
+    default: "T#500ms"
+  - name: "interval_duration"
+    description: "Tempo di attesa tra gli impulsi"
+    default: "T#3s"
+
+states:
+  headers: ["Stato", "active_sleeve", "XYA", "XYB", "Descrizione"]
+  rows:
+    - ["IDLE",              "—",      "FALSE", "FALSE", "Standby, nessuna pulizia"]
+    - ["ACTIVE / PULSING",  "0 (A)",  "TRUE",  "FALSE", "Impulso d'aria nella manica A"]
+    - ["ACTIVE / PULSING",  "1 (B)",  "FALSE", "TRUE",  "Impulso d'aria nella manica B"]
+    - ["ACTIVE / WAITING",  "—",      "FALSE", "FALSE", "Intervallo tra impulsi"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> IDLE
+      IDLE --> ACTIVE : comando abilitazione
+      ACTIVE --> IDLE : comando rimosso
+
+      state ACTIVE {
+          [*] --> PULSING
+          PULSING --> WAITING : timer impulso scaduto
+          WAITING --> PULSING : timer intervallo scaduto (cambia manica)
+      }

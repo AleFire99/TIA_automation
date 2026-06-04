@@ -1,0 +1,35 @@
+udt: UDT_Solenoid_valve
+category: Valves
+category_order: 1
+udt_order: 4
+label: "Solenoid Valve"
+
+overview: |
+  The solenoid valve is a direct-control on/off valve. An electromagnetic coil moves
+  a plunger to open or close the valve port. There is no position sensor — state is
+  inferred from the command. It is the base actuator used as a sub-component in other
+  library modules.
+
+signals:
+  outputs:
+    - tag: out
+      type: "Output — Bool"
+      description: "Physical coil command"
+      true: "Coil energised — valve open"
+      false: "Coil de-energised — valve closed (spring return)"
+
+states:
+  headers: ["State", "out", "Description"]
+  rows:
+    - ["CLOSED (1)", "FALSE", "Valve closed, no flow"]
+    - ["OPEN (3)",   "TRUE",  "Valve open, flow permitted"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> CLOSED
+          CLOSED --> OPEN : open command
+          OPEN --> CLOSED : command removed
+      }

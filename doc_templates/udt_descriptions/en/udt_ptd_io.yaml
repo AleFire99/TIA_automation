@@ -1,0 +1,124 @@
+udt: UDT_PTD_IO
+category: Diverters
+category_order: 3
+udt_order: 2
+label: "Plug-Type Diverter"
+
+overview: |
+  The plug-type diverter routes a single material inlet to one of two discharge lines
+  via a pneumatically actuated plug element. An inflatable seal (`XY02`) creates a
+  pressure-tight closure around the plug during operation. To change route, the seal
+  is first deflated, the plug moves, then the seal is re-inflated. This sequence
+  minimises leakage and wear, making it suitable for pressurised abrasive powders and
+  granular materials.
+
+signals:
+  outputs:
+    - tag: XY01A
+      type: "Output — Bool"
+      description: "Plug actuator solenoid — move toward position A"
+      true: "Move plug toward position A"
+      false: "Inactive"
+    - tag: XY01B
+      type: "Output — Bool"
+      description: "Plug actuator solenoid — move toward position B"
+      true: "Move plug toward position B"
+      false: "Inactive"
+    - tag: XY02
+      type: "Output — Bool"
+      description: "Seal inflation solenoid"
+      true: "Inflate seal (active seal)"
+      false: "Deflate seal (plug moving)"
+  inputs:
+    - tag: ZSL
+      type: "Input — Bool"
+      description: "Position A limit switch"
+      true: "Plug at position A"
+      false: "Plug not at position A"
+    - tag: ZSH
+      type: "Input — Bool"
+      description: "Position B limit switch"
+      true: "Plug at position B"
+      false: "Plug not at position B"
+    - tag: PSH
+      type: "Input — Bool"
+      description: "Seal pressure switch"
+      true: "Seal inflated at operating pressure"
+      false: "Seal deflated"
+
+parameters:
+  - name: "t_Seal_deflating_time"
+    description: "Wait time for seal to deflate before moving plug"
+    default: "T#500ms"
+  - name: "t_Seal_inflating_time"
+    description: "Wait time for seal to inflate after plug movement"
+    default: "T#500ms"
+
+states:
+  headers: ["State", "XY01A", "XY01B", "XY02", "Description"]
+  rows:
+    - ["LINE_A",         "TRUE",  "FALSE", "TRUE",  "Plug at A, seal inflated, flow on line A"]
+    - ["SWITCHING_TO_B", "—",     "TRUE",  "—",     "Deflate → move to B → re-inflate"]
+    - ["LINE_B",         "FALSE", "TRUE",  "TRUE",  "Plug at B, seal inflated, flow on line B"]
+    - ["SWITCHING_TO_A", "TRUE",  "—",     "—",     "Deflate → move to A → re-inflate"]
+    - ["ERROR",          "FALSE", "FALSE", "TRUE",  "Seal inflated for safety; operator ACK required"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> LINE_A
+          LINE_A --> SWITCHING_TO_B : toggle command
+          SWITCHING_TO_B --> LINE_B : seal inflated + timer done
+          LINE_B --> SWITCHING_TO_A : toggle command
+          SWITCHING_TO_A --> LINE_A : seal inflated + timer done
+      }
+
+      NORMAL --> ERROR : alarm
+      ERROR --> NORMAL : ACK (returns to LINE_A)
+
+alarms:
+  - id: "A001"
+    title: "Seal not inflated"
+    condition: "XY02 = TRUE but PSH = FALSE after timeout"
+    description: "Seal does not reach operating pressure within the expected time"
+    causes:
+      - "Seal leak"
+      - "Loss of compressed air supply"
+      - "PSH pressure switch faulty or not calibrated"
+      - "XY02 solenoid fault"
+  - id: "A002"
+    title: "Seal not deflated"
+    condition: "XY02 = FALSE but PSH = TRUE"
+    description: "Seal remains inflated even with solenoid de-energised"
+    causes:
+      - "PSH pressure switch not correctly calibrated"
+      - "XY02 solenoid stuck open"
+      - "Exhaust port obstructed"
+  - id: "A003"
+    title: "Plug does not reach position A"
+    condition: "XY01A = TRUE but ZSH = TRUE and ZSL = FALSE"
+    description: "Plug did not move toward position A"
+    causes:
+      - "No air supply to solenoid XY01A"
+      - "XY01A solenoid fault"
+      - "Cylinder blocked or damaged"
+      - "Mechanical obstruction on travel toward A"
+  - id: "A004"
+    title: "Plug does not reach position B"
+    condition: "XY01B = TRUE but ZSL = TRUE and ZSH = FALSE"
+    description: "Plug did not move toward position B"
+    causes:
+      - "No air supply to solenoid XY01B"
+      - "XY01B solenoid fault"
+      - "Cylinder blocked or damaged"
+      - "Mechanical obstruction on travel toward B"
+  - id: "A005"
+    title: "Limit switch conflict"
+    condition: "ZSL = TRUE and ZSH = TRUE simultaneously"
+    description: "Both position limit switches active at the same time"
+    causes:
+      - "Proximity switch fault"
+      - "Cable fault or short circuit"
+      - "Wiring error"

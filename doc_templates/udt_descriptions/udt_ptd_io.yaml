@@ -1,0 +1,124 @@
+udt: UDT_PTD_IO
+category: Deviatori
+category_order: 3
+udt_order: 2
+label: "Deviatore Tipo Plug"
+
+overview: |
+  Il deviatore tipo plug indirizza un singolo ingresso di materiale verso una delle
+  due linee di scarico tramite un elemento plug azionato pneumaticamente. Una
+  guarnizione gonfiabile (`XY02`) crea una chiusura a tenuta di pressione attorno al
+  plug durante il funzionamento. Per cambiare percorso, la guarnizione viene prima
+  sgonfiata, il plug si sposta, poi la guarnizione viene rigonfiata. Questa sequenza
+  minimizza perdite e usura, rendendolo adatto per polveri abrasive in pressione.
+
+signals:
+  outputs:
+    - tag: XY01A
+      type: "Uscita — Bool"
+      description: "Solenoide spostamento plug verso posizione A"
+      true: "Sposta il plug verso posizione A"
+      false: "Inattivo"
+    - tag: XY01B
+      type: "Uscita — Bool"
+      description: "Solenoide spostamento plug verso posizione B"
+      true: "Sposta il plug verso posizione B"
+      false: "Inattivo"
+    - tag: XY02
+      type: "Uscita — Bool"
+      description: "Solenoide guarnizione di tenuta"
+      true: "Gonfia la guarnizione (tenuta attiva)"
+      false: "Sgonfia la guarnizione (in movimento)"
+  inputs:
+    - tag: ZSL
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione A"
+      true: "Plug in posizione A"
+      false: "Plug non in posizione A"
+    - tag: ZSH
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione B"
+      true: "Plug in posizione B"
+      false: "Plug non in posizione B"
+    - tag: PSH
+      type: "Ingresso — Bool"
+      description: "Pressostato guarnizione"
+      true: "Guarnizione gonfia alla pressione operativa"
+      false: "Guarnizione sgonfia"
+
+parameters:
+  - name: "t_Seal_deflating_time"
+    description: "Tempo di attesa per sgonfiaggio guarnizione prima di muovere il plug"
+    default: "T#500ms"
+  - name: "t_Seal_inflating_time"
+    description: "Tempo di attesa per gonfiaggio guarnizione dopo il movimento del plug"
+    default: "T#500ms"
+
+states:
+  headers: ["Stato", "XY01A", "XY01B", "XY02", "Descrizione"]
+  rows:
+    - ["LINE_A",         "TRUE",  "FALSE", "TRUE",  "Plug in A, guarnizione gonfia, flusso su linea A"]
+    - ["SWITCHING_TO_B", "—",     "TRUE",  "—",     "Sgonfia → sposta in B → rigonfia"]
+    - ["LINE_B",         "FALSE", "TRUE",  "TRUE",  "Plug in B, guarnizione gonfia, flusso su linea B"]
+    - ["SWITCHING_TO_A", "TRUE",  "—",     "—",     "Sgonfia → sposta in A → rigonfia"]
+    - ["ERROR",          "FALSE", "FALSE", "TRUE",  "Guarnizione gonfia per sicurezza; richiesta conferma"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> LINE_A
+          LINE_A --> SWITCHING_TO_B : comando cambio
+          SWITCHING_TO_B --> LINE_B : guarnizione gonfia + timer
+          LINE_B --> SWITCHING_TO_A : comando cambio
+          SWITCHING_TO_A --> LINE_A : guarnizione gonfia + timer
+      }
+
+      NORMAL --> ERROR : allarme
+      ERROR --> NORMAL : ACK (ritorna a LINE_A)
+
+alarms:
+  - id: "A001"
+    title: "Guarnizione non gonfia"
+    condition: "XY02 = TRUE ma PSH = FALSE dopo timeout"
+    description: "La guarnizione non raggiunge la pressione operativa entro il tempo atteso"
+    causes:
+      - "Perdita sulla guarnizione di tenuta"
+      - "Assenza alimentazione aria compressa"
+      - "Pressostato PSH difettoso o non tarato"
+      - "Guasto al solenoide XY02"
+  - id: "A002"
+    title: "Guarnizione non sgonfia"
+    condition: "XY02 = FALSE ma PSH = TRUE"
+    description: "La guarnizione rimane gonfia anche a solenoide diseccitato"
+    causes:
+      - "Pressostato PSH non correttamente tarato"
+      - "Solenoide XY02 bloccato in posizione aperta"
+      - "Valvola di sfogo ostruita"
+  - id: "A003"
+    title: "Plug non raggiunge posizione A"
+    condition: "XY01A = TRUE ma ZSH = TRUE e ZSL = FALSE"
+    description: "Il plug non si è spostato verso la posizione A"
+    causes:
+      - "Assenza alimentazione aria al solenoide XY01A"
+      - "Guasto al solenoide XY01A"
+      - "Cilindro bloccato o danneggiato"
+      - "Ostruzione meccanica sulla corsa verso A"
+  - id: "A004"
+    title: "Plug non raggiunge posizione B"
+    condition: "XY01B = TRUE ma ZSL = TRUE e ZSH = FALSE"
+    description: "Il plug non si è spostato verso la posizione B"
+    causes:
+      - "Assenza alimentazione aria al solenoide XY01B"
+      - "Guasto al solenoide XY01B"
+      - "Cilindro bloccato o danneggiato"
+      - "Ostruzione meccanica sulla corsa verso B"
+  - id: "A005"
+    title: "Conflitto finecorsa"
+    condition: "ZSL = TRUE e ZSH = TRUE simultaneamente"
+    description: "Entrambi i finecorsa di posizione attivi contemporaneamente"
+    causes:
+      - "Guasto a un interruttore di prossimità"
+      - "Guasto al cavo o cortocircuito"
+      - "Errore di cablaggio"

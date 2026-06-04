@@ -37,9 +37,12 @@ function DocCard({ title, description, icon, onGenerate, generating, format, ext
 
 export default function ScreenDocuments({ onNavigate }) {
   const { T } = useTheme()
-  const [errors, setErrors]   = useState({})
-  const [busy, setBusy]       = useState({})
+  const [errors, setErrors]     = useState({})
+  const [busy, setBusy]         = useState({})
   const [language, setLanguage] = useState('EN')
+  const [acFormat, setAcFormat] = useState('xlsx')
+  const [specFormat, setSpecFormat] = useState('md')
+  const [specLang, setSpecLang] = useState('it')
 
   const setDocState = (key, isbusy, err = null) => {
     setBusy(b => ({ ...b, [key]: isbusy }))
@@ -56,34 +59,56 @@ export default function ScreenDocuments({ onNavigate }) {
     }
   }
 
+  const FormatToggle = ({ value, onChange, options }) => (
+    <div style={{ display: 'flex', gap: 1, borderRadius: 6, overflow: 'hidden',
+                  border: `1px solid ${T.border}` }}>
+      {options.map(opt => (
+        <button key={opt} onClick={() => onChange(opt)} style={{
+          padding: '4px 10px', background: value === opt ? T.accent : T.elevated,
+          color: value === opt ? '#fff' : T.textSecondary,
+          border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+        }}>{opt.toUpperCase()}</button>
+      ))}
+    </div>
+  )
+
   const docs = [
     {
       key: 'spec',
       title: 'Software Specification',
-      description: 'Project overview, CPU configuration, device list, IO summary, block structure, and library reference.',
+      description: 'Project overview, IO summary by area, and instrument appendixes per device type (SS Valves, Filters, Nolvac, …).',
       icon: 'fileText',
-      format: '.md',
-      onGenerate: () => generate('spec', '/docs/spec'),
+      format: specFormat === 'pdf' ? '.pdf' : '.md',
+      extra: (
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <FormatToggle value={specLang} onChange={setSpecLang} options={['it', 'en']} />
+          <FormatToggle value={specFormat} onChange={setSpecFormat} options={['md', 'pdf']} />
+        </div>
+      ),
+      onGenerate: () => generate('spec', `/docs/spec?format=${specFormat === 'pdf' ? 'pdf' : 'markdown'}&lang=${specLang}`),
     },
     {
       key: 'ac',
       title: 'Acceptance Certificate',
       description: 'Commissioning checklist — hardware, presetting, software, and performance blocks per component.',
       icon: 'check',
-      format: '.xlsx',
+      format: acFormat === 'pdf' ? '.pdf' : '.xlsx',
       extra: (
-        <div style={{ display: 'flex', gap: 1, borderRadius: 6, overflow: 'hidden',
-                      border: `1px solid ${T.border}` }}>
-          {['EN', 'IT'].map(lang => (
-            <button key={lang} onClick={() => setLanguage(lang)} style={{
-              padding: '4px 10px', background: language === lang ? T.accent : T.elevated,
-              color: language === lang ? '#fff' : T.textSecondary,
-              border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
-            }}>{lang}</button>
-          ))}
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 1, borderRadius: 6, overflow: 'hidden',
+                        border: `1px solid ${T.border}` }}>
+            {['EN', 'IT'].map(lang => (
+              <button key={lang} onClick={() => setLanguage(lang)} style={{
+                padding: '4px 10px', background: language === lang ? T.accent : T.elevated,
+                color: language === lang ? '#fff' : T.textSecondary,
+                border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+              }}>{lang}</button>
+            ))}
+          </div>
+          <FormatToggle value={acFormat} onChange={setAcFormat} options={['xlsx', 'pdf']} />
         </div>
       ),
-      onGenerate: () => generate('ac', `/docs/acceptance-cert?language=${language}`),
+      onGenerate: () => generate('ac', `/docs/acceptance-cert?language=${language}&fmt=${acFormat}`),
     },
   ]
 

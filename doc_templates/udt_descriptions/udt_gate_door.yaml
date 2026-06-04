@@ -1,0 +1,46 @@
+udt: UDT_Gate_Door
+category: Portelli
+category_order: 2
+udt_order: 1
+label: "Portello"
+
+overview: |
+  `Gate_door` gestisce un portello a blocco pneumatico in tre stati. Il solenoide
+  (`XY`) controlla il chiavistello: eccitato = bloccato, diseccitato = rilasciato.
+  Il portello viene aperto e chiuso fisicamente dall'operatore — non c'è attuatore
+  di apertura. `ZSL` conferma la posizione fisica chiusa. Mentre il portello è aperto,
+  i permissivi di produzione per la zona sorvegliata vengono ritirati dall'orchestratore.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Uscita — Bool (via UDT_Solenoid_valve)"
+      description: "Solenoide chiavistello"
+      true: "Chiavistello inserito — portello bloccato"
+      false: "Chiavistello rilasciato — portello sbloccato"
+  inputs:
+    - tag: ZSL
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione chiusa"
+      true: "Portello fisicamente chiuso"
+      false: "Portello aperto"
+
+states:
+  headers: ["Stato", "Valore", "XY.CMD.auto", "Descrizione"]
+  rows:
+    - ["CLOSED_LOCKED",   "1", "TRUE",  "Solenoide eccitato — chiavistello inserito"]
+    - ["CLOSED_UNLOCKED", "2", "FALSE", "Solenoide diseccitato — operatore può aprire"]
+    - ["OPEN",            "3", "FALSE", "Portello fisicamente aperto"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> CLOSED_LOCKED : ZSL=TRUE all'avvio
+          [*] --> OPEN : ZSL=FALSE all'avvio
+          CLOSED_LOCKED --> CLOSED_UNLOCKED : CMD.open & NOT interlocked
+          CLOSED_UNLOCKED --> CLOSED_LOCKED : CMD.close
+          CLOSED_UNLOCKED --> OPEN : ZSL scende (operatore apre)
+          OPEN --> CLOSED_LOCKED : ZSL sale (operatore chiude)
+      }
