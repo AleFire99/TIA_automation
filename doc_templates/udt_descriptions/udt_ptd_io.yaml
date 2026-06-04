@@ -1,0 +1,13 @@
+udt: UDT_PTD_IO
+category: Diverters
+category_order: 3
+udt_order: 2
+label: Plug-Type Diverter
+description: |
+  Rotary plug-type diverter that routes conveyed material to one of two or more outlets
+  by rotating a cylindrical plug. Position is sensed by proximity switches on each
+  outlet port.
+
+  The PLC FB drives the rotation actuator and verifies the selected position within
+  the configured positioning timeout. A mis-position alarm is raised if the plug does
+  not reach the commanded position within the timeout.

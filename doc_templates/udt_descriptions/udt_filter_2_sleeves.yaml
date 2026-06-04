@@ -1,0 +1,13 @@
+udt: UDT_Filter_2_sleeves
+category: Filters
+category_order: 4
+udt_order: 2
+label: Dual-Sleeve Filter
+description: |
+  Reverse-pulse filter vessel with two independent filter sleeves arranged in parallel
+  chambers. Each sleeve has its own cleaning solenoid (XY_1, XY_2). A single
+  differential pressure transmitter PT monitors combined filter loading.
+
+  The PLC FB alternates cleaning pulses between the two sleeves so that at least one
+  sleeve is always active during cleaning, maintaining continuous filtration throughput.
+  Both sleeves can be cleaned simultaneously in a forced-clean mode triggered from the HMI.

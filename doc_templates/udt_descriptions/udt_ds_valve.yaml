@@ -1,0 +1,14 @@
+udt: UDT_DS_Valve
+category: Valves
+category_order: 1
+udt_order: 2
+label: DS Gate Valve
+description: |
+  Double-seat slide-gate valve with pneumatic double-acting actuator. Two solenoid
+  outputs (XYO to open, XYC to close) allow independent control of both strokes.
+  Position is confirmed by ZSL (closed) and ZSH (open) limit switches.
+
+  Because both actuator ports are actively controlled, the valve can hold mid-stroke.
+  The PLC FB supervises stroke time and raises a discrepancy alarm on feedback conflict.
+  Double-acting actuation is preferred where high differential pressure prevents
+  spring-return operation.

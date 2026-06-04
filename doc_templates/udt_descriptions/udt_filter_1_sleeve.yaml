@@ -1,0 +1,14 @@
+udt: UDT_Filter_1_sleeve
+category: Filters
+category_order: 4
+udt_order: 1
+label: Single-Sleeve Filter
+description: |
+  Reverse-pulse filter vessel with a single filter sleeve for dust separation from
+  pneumatic conveying air. A differential pressure transmitter PT monitors filter
+  loading; when the dP setpoint is reached, or on a timed cycle, the PLC triggers a
+  pulse-jet cleaning sequence via the solenoid output XY.
+
+  The cleaning cycle energises the solenoid for a configurable pulse duration (typically
+  100–200 ms) to collapse the sleeve and discharge accumulated dust. The PLC FB logs
+  cleaning cycles for maintenance planning.

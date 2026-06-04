@@ -1,0 +1,14 @@
+udt: UDT_SS_Valve
+category: Valves
+category_order: 1
+udt_order: 1
+label: SS Gate Valve
+description: |
+  Single-seat slide-gate valve actuated pneumatically with spring return. Position
+  is confirmed by two limit switches: ZSL (closed feedback) and ZSH (open feedback).
+  The solenoid valve XY energises the actuator to open the gate; spring return closes
+  on de-energisation or air loss, providing a fail-closed safe state.
+
+  The PLC FB monitors both feedbacks simultaneously. A discrepancy alarm is raised if
+  both ZSL and ZSH are active at the same time, or if neither is active after the
+  configured stroke time has elapsed.

@@ -1,0 +1,15 @@
+udt: UDT_Load_cells
+category: Weighing
+category_order: 6
+udt_order: 1
+label: Load Cells (Batch Weigher)
+description: |
+  Gravimetric batch weigher using three or four load cells mounted beneath a weigh
+  hopper. The analogue weight signal is fed to the PLC as a scaled REAL value in
+  kilograms. The PLC FB manages a two-stage fill sequence (coarse + fine flow) to
+  achieve the target batch weight within the configured tolerance.
+
+  The FB drives the coarse-feed valve (fast fill until coarse cutoff setpoint) then
+  the fine-feed valve (slow fill to target weight). After weighing, the discharge valve
+  opens to release the batch. Zero drift compensation and overload detection are
+  performed on each cycle.

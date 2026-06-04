@@ -1,0 +1,13 @@
+udt: UDT_Solenoid_valve
+category: Valves
+category_order: 1
+udt_order: 4
+label: Solenoid Valve
+description: |
+  Direct-acting or pilot-operated solenoid valve without position feedback. Used
+  for auxiliary pneumatic circuits (aeration pads, air jets, purge nozzles) where
+  positional confirmation is not required.
+
+  A single digital output XY energises the solenoid coil. The PLC FB provides manual
+  override capability from the HMI. No stroke-time supervision is performed as the
+  valve is assumed to respond within the PLC scan cycle.

@@ -1,0 +1,15 @@
+udt: UDT_Nolvac
+category: Conveying
+category_order: 5
+udt_order: 1
+label: Nolvac Vacuum Vessel
+description: |
+  Nolvac-type vacuum conveying vessel that operates in fill–discharge cycles. During the
+  fill phase the vacuum source draws material into the vessel through the inlet; at the
+  end of fill the vacuum is isolated and the discharge valve opens to drop material into
+  the downstream process.
+
+  The PLC FB sequences the inlet valve VC, the discharge valve, and the vacuum/vent
+  solenoids according to configurable fill time and level thresholds. A high-level
+  switch LS prevents overfill; a low-level switch confirms complete discharge before the
+  next fill cycle begins.

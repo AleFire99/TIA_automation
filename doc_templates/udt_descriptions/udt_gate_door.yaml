@@ -1,0 +1,13 @@
+udt: UDT_Gate_Door
+category: Gates
+category_order: 2
+udt_order: 1
+label: Gate / Access Door
+description: |
+  Electrically or pneumatically actuated access gate or safety door. The PLC monitors
+  position via ZSL (closed / locked) and ZSH (open) limit switches. An interlock output
+  XY can energise a magnetic lock or release actuator.
+
+  The PLC FB integrates with the safety PLC's access-request workflow where applicable.
+  While the door is open, production permissives for the guarded zone are withdrawn.
+  Re-closing the door and acknowledging the reset signal restores normal operation.

@@ -29,9 +29,16 @@ def _plant_tmp_path() -> Path:
 
 
 @router.post("/docs/spec")
-def generate_spec():
-    """Generate software specification Markdown from current plant.json session."""
+def generate_spec(format: str = "markdown"):
+    """
+    Generate software specification from current plant.json session.
+
+    format: "markdown" (default) → .md file
+            "pdf"                → .pdf via pandoc + xelatex
+    """
     _require_plant()
+    if format not in ("markdown", "pdf"):
+        raise HTTPException(400, "format must be 'markdown' or 'pdf'")
     _OUT_DIR.mkdir(exist_ok=True)
 
     from pipeline.manifest_client import fetch_manifest_from_config
@@ -40,10 +47,26 @@ def generate_spec():
     plant = session.plant_model
     manifest = fetch_manifest_from_config()
     project_name = plant.get("project", {}).get("name", "project")
-    out_path = _OUT_DIR / f"{project_name}_spec.md"
+    md_path = _OUT_DIR / f"{project_name}_spec.md"
 
-    render_document(_TEMPLATES / "spec.yaml", plant, manifest, out_path)
-    return FileResponse(path=str(out_path), filename=f"{project_name}_spec.md", media_type="text/markdown")
+    render_document(_TEMPLATES / "spec.yaml", plant, manifest, md_path)
+
+    if format == "pdf":
+        from pipeline.render_pdf import render_pdf
+        pdf_path = _OUT_DIR / f"{project_name}_spec.pdf"
+        try:
+            render_pdf(md_path, pdf_path)
+        except RuntimeError as exc:
+            raise HTTPException(500, f"PDF generation failed: {exc}")
+        except FileNotFoundError as exc:
+            raise HTTPException(500, f"PDF toolchain not available: {exc}")
+        return FileResponse(
+            path=str(pdf_path),
+            filename=f"{project_name}_spec.pdf",
+            media_type="application/pdf",
+        )
+
+    return FileResponse(path=str(md_path), filename=f"{project_name}_spec.md", media_type="text/markdown")
 
 
 @router.post("/docs/network")

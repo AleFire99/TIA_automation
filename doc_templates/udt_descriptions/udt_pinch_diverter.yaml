@@ -1,0 +1,14 @@
+udt: UDT_Pinch_diverter
+category: Diverters
+category_order: 3
+udt_order: 1
+label: Pinch Diverter
+description: |
+  Two-way bulk-material diverter using inflatable pinch-valve sleeves on each outlet.
+  One sleeve inflates to seal the inactive outlet while the other deflates to allow
+  flow. This provides a seal against product back-flow and cross-contamination between
+  destinations.
+
+  The PLC FB controls the two solenoid outputs (XY_A and XY_B) and monitors four
+  limit switches (ZSL_A, ZSH_A, ZSL_B, ZSH_B). It raises a conflict alarm if both
+  outlets report open simultaneously.

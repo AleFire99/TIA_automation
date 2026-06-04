@@ -1,0 +1,13 @@
+udt: UDT_Pinch_Valve
+category: Valves
+category_order: 1
+udt_order: 3
+label: Pinch Valve
+description: |
+  Inflatable-sleeve pinch valve that closes by pressurising an elastomeric sleeve around
+  the flow bore. Because no metal components contact the process stream, pinch valves
+  are preferred for abrasive or sticky bulk materials.
+
+  A single solenoid output XY controls the inflation air supply. Position feedbacks ZSL
+  (closed / sleeve inflated) and ZSH (open / sleeve deflated) confirm the valve state.
+  The PLC FB supervises stroke time and raises a discrepancy alarm on feedback conflict.
