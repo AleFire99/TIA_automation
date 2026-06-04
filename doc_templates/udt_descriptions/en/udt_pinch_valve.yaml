@@ -1,0 +1,77 @@
+udt: UDT_Pinch_Valve
+category: Valves
+category_order: 1
+udt_order: 3
+label: "Pinch Valve"
+
+overview: |
+  The pinch valve controls flow by mechanically compressing a flexible tube. Energising
+  the solenoid (`XY`) drives the pneumatic actuator to squeeze the tube closed;
+  de-energising releases the tube restoring flow. A pressure switch (`PSL`) confirms
+  the closed position. The valve is normally open: active air pressure is required to
+  remain closed.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Output — Bool"
+      description: "Actuator solenoid command"
+      true: "Energise actuator — tube is squeezed (valve closes)"
+      false: "De-energise actuator — tube is released (valve opens)"
+  inputs:
+    - tag: PSL
+      type: "Input — Bool"
+      description: "Closed position pressure switch"
+      true: "Tube fully squeezed (valve closed)"
+      false: "Tube free (valve open)"
+
+parameters:
+  - name: "actuator_timeout"
+    description: "Maximum time allowed for the actuator to reach the target position"
+    default: "T#2s"
+
+states:
+  headers: ["State", "XY", "PSL expected", "Description"]
+  rows:
+    - ["CLOSED",  "TRUE",  "TRUE",        "Tube squeezed, flow blocked"]
+    - ["OPENING", "FALSE", "(in trans.)", "Actuator releasing tube"]
+    - ["OPEN",    "FALSE", "FALSE",       "Tube free, flow permitted"]
+    - ["CLOSING", "TRUE",  "(in trans.)", "Actuator squeezing tube"]
+    - ["FAULT",   "—",     "—",           "Outputs frozen; operator ACK required"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+      NORMAL --> FAULT : alarm
+      FAULT --> NORMAL : ACK + sensor valid
+
+      state NORMAL {
+          [*] --> CLOSED : PSL = TRUE
+          [*] --> OPEN : PSL = FALSE
+          CLOSED --> OPENING : open command
+          OPENING --> OPEN : PSL = FALSE
+          OPEN --> CLOSING : close command
+          CLOSING --> CLOSED : PSL = TRUE
+      }
+
+alarms:
+  - id: "PV-E01"
+    title: "Position mismatch"
+    condition: "Valve in stable state but PSL disagrees"
+    description: "Pressure switch does not match the expected position in stable state"
+    causes:
+      - "PSL pressure switch fault"
+      - "Wiring issue (inverted or broken signal)"
+      - "Mechanical misalignment of the pressure switch"
+      - "Flexible tube wear (not fully squeezed)"
+      - "Insufficient air pressure to reach the pressure switch setpoint"
+  - id: "PV-E02"
+    title: "Movement timeout"
+    condition: "Movement not completed within actuator_timeout"
+    description: "Actuator did not reach target position within the maximum allowed time"
+    causes:
+      - "Mechanical obstruction preventing full stroke"
+      - "Solenoid XY fault"
+      - "Loss of air supply to the actuator"
+      - "Tube stuck or damaged"
+      - "Timeout set too low for the system dynamics"

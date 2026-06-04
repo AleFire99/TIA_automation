@@ -1,6 +1,6 @@
 component_id: nol_vac
 title_en: "Nol-Vac {instance_id}"
-title_it: ""
+title_it: "Nol-Vac {instance_id}"
 params:
   - name: instance_id
     default: "N1"
@@ -13,21 +13,21 @@ hardware:
   rows:
     - type: check
       text_en: Discharge valve installed and working correctly
-      text_it: ""
+      text_it: Valvola di scarico installata e funzionante correttamente
       tag: "XV03{tag_prefix}"
 
 presetting:
   rows:
     - type: setting
       text_en: Transport pressure
-      text_it: ""
+      text_it: Pressione di trasporto
       tag: "PIC{tag_prefix}"
       preset_value: ""
       preset_unit: bar
       onfield_unit: bar
     - type: setting
       text_en: Pressure switch
-      text_it: ""
+      text_it: Pressostato
       tag: "PSL01{tag_prefix}"
       preset_value: ""
       preset_unit: bar
@@ -37,7 +37,7 @@ software:
   rows:
     - type: setting
       text_en: Discharge time
-      text_it: ""
+      text_it: Tempo di scarico
       preset_value: "10.0"
       preset_unit: sec
       onfield_unit: sec

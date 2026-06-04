@@ -29,16 +29,19 @@ def _plant_tmp_path() -> Path:
 
 
 @router.post("/docs/spec")
-def generate_spec(format: str = "markdown"):
+def generate_spec(format: str = "markdown", lang: str = "it"):
     """
     Generate software specification from current plant.json session.
 
     format: "markdown" (default) → .md file
             "pdf"                → .pdf via pandoc + xelatex
+    lang:   "it" (Italian, default) | "en" (English)
     """
     _require_plant()
     if format not in ("markdown", "pdf"):
         raise HTTPException(400, "format must be 'markdown' or 'pdf'")
+    if lang not in ("it", "en"):
+        raise HTTPException(400, "lang must be 'it' or 'en'")
     _OUT_DIR.mkdir(exist_ok=True)
 
     from pipeline.manifest_client import fetch_manifest_from_config
@@ -49,7 +52,7 @@ def generate_spec(format: str = "markdown"):
     project_name = plant.get("project", {}).get("name", "project")
     md_path = _OUT_DIR / f"{project_name}_spec.md"
 
-    render_document(_TEMPLATES / "spec.yaml", plant, manifest, md_path)
+    render_document(_TEMPLATES / "spec.yaml", plant, manifest, md_path, lang=lang)
 
     if format == "pdf":
         from pipeline.render_pdf import render_pdf

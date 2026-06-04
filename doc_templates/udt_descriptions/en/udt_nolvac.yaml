@@ -1,0 +1,78 @@
+udt: UDT_Nolvac
+category: Conveying
+category_order: 5
+udt_order: 1
+label: "Nolvac — Pneumatic Conveying Unit"
+
+overview: |
+  The Nolvac is a pneumatic conveying unit operating on a conveying/cleaning cycle.
+  `XY03` activates the suction path to convey material during the conveying phase;
+  `XV01` (SS butterfly valve) and `XY02` act together during the cleaning phase to
+  regenerate the internal filter.
+
+  The cycle alternates between two phases: **CONVEYING** (`suction_time`) and
+  **CLEANING** (`cleaning_time`). At the end of each phase the cycle restarts
+  automatically while `CMD.auto` is active. A fault on `XV01` immediately drives the
+  system to ERROR regardless of the current phase.
+
+signals:
+  outputs:
+    - tag: XY03
+      type: "Output — Bool (UDT_Solenoid_valve)"
+      description: "Conveying solenoid"
+      true: "CONVEYING phase — suction path active"
+      false: "Inactive"
+    - tag: XV01
+      type: "Output — UDT_SS_Valve"
+      description: "SS butterfly inlet valve"
+      true: "Open (CLEANING phase)"
+      false: "Closed"
+    - tag: XY02
+      type: "Output — Bool (UDT_Solenoid_valve)"
+      description: "Cleaning solenoid"
+      true: "CLEANING phase — compressed air for back-flush"
+      false: "Inactive"
+
+parameters:
+  - name: "suction_time"
+    description: "Duration of the conveying phase"
+    default: "T#30s"
+  - name: "cleaning_time"
+    description: "Duration of the filter cleaning phase"
+    default: "T#30s"
+
+states:
+  headers: ["State", "XV01", "XY02", "XY03", "Description"]
+  rows:
+    - ["IDLE",      "closed",     "off",          "off",          "Waiting for auto command"]
+    - ["CONVEYING", "closed",     "off",          "energised",    "Conveying active for suction_time"]
+    - ["CLEANING",  "open",       "energised",    "off",          "Filter cleaning for cleaning_time"]
+    - ["ERROR",     "—",          "off",          "off",          "Valve fault; waiting for operator ACK"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> IDLE
+
+      IDLE --> CONVEYING : CMD.auto
+      IDLE --> ERROR : valve_error
+
+      CONVEYING --> IDLE : NOT CMD.auto
+      CONVEYING --> CLEANING : suction_time expired
+      CONVEYING --> ERROR : valve_error
+
+      CLEANING --> IDLE : NOT CMD.auto
+      CLEANING --> CONVEYING : cleaning_time expired
+      CLEANING --> ERROR : valve_error
+
+      ERROR --> IDLE : CMD.ack
+
+alarms:
+  - id: "NV-E01"
+    title: "XV01 valve fault"
+    condition: "XV01.ALARMS.error = TRUE"
+    description: "Inlet valve XV01 has raised a fault"
+    causes:
+      - "ZSL or ZSH limit switch fault on XV01 valve"
+      - "XV01 movement timeout (see SS-E04)"
+      - "Sensor conflict on XV01 (see SS-E01)"
+      - "Insufficient air pressure to actuate XV01"

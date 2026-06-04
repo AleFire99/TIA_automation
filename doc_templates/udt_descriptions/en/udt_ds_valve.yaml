@@ -1,0 +1,116 @@
+udt: UDT_DS_Valve
+category: Valves
+category_order: 1
+udt_order: 2
+label: "Double Solenoid Butterfly Valve"
+
+overview: |
+  The DS butterfly valve is a pneumatic rotary valve with two independent solenoids.
+  `XYA` drives the actuator to open; `XYB` drives it to close. Because the actuator is
+  double-acting (bistable), both solenoids remain energised in their respective stable
+  positions. Two limit switches (`ZSL` closed, `ZSH` open) provide position feedback.
+  In fault state both solenoids are de-energised and the disc holds its last physical
+  position.
+
+signals:
+  outputs:
+    - tag: XYA
+      type: "Output — Bool"
+      description: "Open solenoid"
+      true: "Drives/holds disc in open position"
+      false: "Solenoid de-energised"
+    - tag: XYB
+      type: "Output — Bool"
+      description: "Close solenoid"
+      true: "Drives/holds disc in closed position"
+      false: "Solenoid de-energised"
+  inputs:
+    - tag: ZSL
+      type: "Input — Bool"
+      description: "Closed position limit switch"
+      true: "Valve fully closed"
+      false: "Valve not in closed position"
+    - tag: ZSH
+      type: "Input — Bool"
+      description: "Open position limit switch"
+      true: "Valve fully open"
+      false: "Valve not in open position"
+
+parameters:
+  - name: "actuator_timeout"
+    description: "Maximum time allowed to reach the target position"
+    default: "T#2s"
+  - name: "maintenance_threshold"
+    description: "Number of movements before maintenance warning"
+    default: "10000"
+
+states:
+  headers: ["State", "XYA", "XYB", "ZSL expected", "ZSH expected", "Description"]
+  rows:
+    - ["CLOSED",  "FALSE", "TRUE",  "TRUE",        "FALSE",       "Disc closed, XYB holds position"]
+    - ["OPENING", "TRUE",  "FALSE", "(in trans.)", "(in trans.)", "XYA driving disc to open"]
+    - ["OPEN",    "TRUE",  "FALSE", "FALSE",       "TRUE",        "Disc fully open, XYA holds position"]
+    - ["CLOSING", "FALSE", "TRUE",  "(in trans.)", "(in trans.)", "XYB driving disc to closed"]
+    - ["FAULT",   "FALSE", "FALSE", "—",           "—",           "Both de-energised; disc holds last position"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+      [*] --> FAULT : sensors conflict on start
+      NORMAL --> FAULT : alarm
+      FAULT --> NORMAL : ACK + sensors valid
+
+      state NORMAL {
+          [*] --> CLOSED : ZSL=TRUE, ZSH=FALSE
+          [*] --> OPEN : ZSH=TRUE, ZSL=FALSE
+          CLOSED --> OPENING : open command
+          OPENING --> OPEN : ZSH=TRUE, ZSL=FALSE
+          OPEN --> CLOSING : close command
+          CLOSING --> CLOSED : ZSL=TRUE, ZSH=FALSE
+      }
+
+alarms:
+  - id: "DS-E01"
+    title: "Sensor conflict"
+    condition: "ZSL = TRUE and ZSH = TRUE simultaneously"
+    description: "Both position sensors active at the same time"
+    causes:
+      - "Simultaneous failure or short circuit of ZSL and ZSH sensors"
+      - "Wiring error (jumper between inputs or inverted signals)"
+      - "Mechanical deformation keeping both limit switches active"
+      - "Moisture or dirt ingress in sensors"
+      - "PLC I/O card fault (inputs stuck at TRUE)"
+  - id: "DS-E02"
+    title: "Closed position mismatch"
+    condition: "Valve in CLOSED state but ZSL = FALSE"
+    description: "Closed limit switch not active in rest position"
+    causes:
+      - "ZSL sensor fault or misalignment"
+      - "Mechanical obstruction preventing complete closure"
+      - "XYB solenoid not maintaining pressure on actuator"
+  - id: "DS-E03"
+    title: "Open position mismatch"
+    condition: "Valve in OPEN state but ZSH = FALSE"
+    description: "Open limit switch not active in open position"
+    causes:
+      - "ZSH sensor fault or misalignment"
+      - "XYA solenoid not maintaining pressure on actuator"
+      - "Pneumatic leak causing partial closure"
+  - id: "DS-E04"
+    title: "Movement timeout"
+    condition: "Movement not completed within actuator_timeout"
+    description: "Actuator did not reach target position within the maximum allowed time"
+    causes:
+      - "Mechanical obstruction preventing full stroke"
+      - "Loss of air supply to the actuator"
+      - "Pneumatic leak or insufficient pressure"
+      - "XYA or XYB solenoid not switching correctly"
+      - "Damaged or seized actuator"
+      - "Timeout set too low for the system dynamics"
+  - id: "DS-W01"
+    title: "Maintenance due"
+    condition: "movement_counter ≥ maintenance_threshold"
+    description: "Scheduled inspection interval reached"
+    causes:
+      - "Cycle counter has reached the configured threshold"
+      - "Reset with CMD.maintenance_reset after inspection"

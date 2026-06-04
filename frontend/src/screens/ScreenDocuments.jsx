@@ -41,6 +41,7 @@ export default function ScreenDocuments({ onNavigate }) {
   const [busy, setBusy]         = useState({})
   const [language, setLanguage] = useState('EN')
   const [specFormat, setSpecFormat] = useState('md')
+  const [specLang, setSpecLang] = useState('it')
 
   const setDocState = (key, isbusy, err = null) => {
     setBusy(b => ({ ...b, [key]: isbusy }))
@@ -77,8 +78,13 @@ export default function ScreenDocuments({ onNavigate }) {
       description: 'Project overview, IO summary by area, and instrument appendixes per device type (SS Valves, Filters, Nolvac, …).',
       icon: 'fileText',
       format: specFormat === 'pdf' ? '.pdf' : '.md',
-      extra: <FormatToggle value={specFormat} onChange={setSpecFormat} options={['md', 'pdf']} />,
-      onGenerate: () => generate('spec', `/docs/spec?format=${specFormat === 'pdf' ? 'pdf' : 'markdown'}`),
+      extra: (
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <FormatToggle value={specLang} onChange={setSpecLang} options={['it', 'en']} />
+          <FormatToggle value={specFormat} onChange={setSpecFormat} options={['md', 'pdf']} />
+        </div>
+      ),
+      onGenerate: () => generate('spec', `/docs/spec?format=${specFormat === 'pdf' ? 'pdf' : 'markdown'}&lang=${specLang}`),
     },
     {
       key: 'ac',

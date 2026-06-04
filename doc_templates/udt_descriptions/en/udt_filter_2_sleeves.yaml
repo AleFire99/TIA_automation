@@ -1,0 +1,52 @@
+udt: UDT_Filter_2_sleeves
+category: Filters
+category_order: 4
+udt_order: 2
+label: "Filter Cleaner — 2 Sleeves"
+
+overview: |
+  The 2-sleeve filter cleaner generates alternating compressed air pulses via two
+  solenoid valves (`XYA`, `XYB`) to clean a dual-sleeve filter. Sleeves are pulsed
+  in sequence — never simultaneously — to minimise pressure drop in the accumulator
+  and ensure effective cleaning of each sleeve. No feedback sensors — open-loop system.
+
+signals:
+  outputs:
+    - tag: XYA
+      type: "Output — Bool"
+      description: "Sleeve A solenoid"
+      true: "Pulse active on sleeve A"
+      false: "Sleeve A inactive"
+    - tag: XYB
+      type: "Output — Bool"
+      description: "Sleeve B solenoid"
+      true: "Pulse active on sleeve B"
+      false: "Sleeve B inactive"
+
+parameters:
+  - name: "pulse_duration"
+    description: "Duration of each air pulse per sleeve"
+    default: "T#500ms"
+  - name: "interval_duration"
+    description: "Wait time between pulses"
+    default: "T#3s"
+
+states:
+  headers: ["State", "active_sleeve", "XYA", "XYB", "Description"]
+  rows:
+    - ["IDLE",              "—",     "FALSE", "FALSE", "Standby, no cleaning"]
+    - ["ACTIVE / PULSING",  "0 (A)", "TRUE",  "FALSE", "Air pulse into sleeve A"]
+    - ["ACTIVE / PULSING",  "1 (B)", "FALSE", "TRUE",  "Air pulse into sleeve B"]
+    - ["ACTIVE / WAITING",  "—",     "FALSE", "FALSE", "Interval between pulses"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> IDLE
+      IDLE --> ACTIVE : enable command
+      ACTIVE --> IDLE : command removed
+
+      state ACTIVE {
+          [*] --> PULSING
+          PULSING --> WAITING : pulse timer done
+          WAITING --> PULSING : interval timer done (toggles sleeve)
+      }

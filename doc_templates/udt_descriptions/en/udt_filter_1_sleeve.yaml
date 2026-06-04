@@ -1,0 +1,50 @@
+udt: UDT_Filter_1_sleeve
+category: Filters
+category_order: 4
+udt_order: 1
+label: "Filter Cleaner — 1 Sleeve"
+
+overview: |
+  The 1-sleeve filter cleaner generates periodic compressed air pulses via a single
+  solenoid valve (`XY`) to remove accumulated dust from a filter sleeve. When enabled,
+  the cycle always begins with a waiting interval before the first pulse, then
+  alternates waiting and pulsing indefinitely. No feedback sensors — open-loop system.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Output — Bool"
+      description: "Pulse solenoid command"
+      true: "Pulse active — air released into sleeve"
+      false: "No pulse — waiting interval"
+
+parameters:
+  - name: "pulse_duration"
+    description: "Duration of each air pulse (solenoid energised)"
+    default: "T#500ms"
+  - name: "interval_duration"
+    description: "Wait time between pulses"
+    default: "T#3s"
+
+states:
+  headers: ["state", "active_state", "XY", "Description"]
+  rows:
+    - ["IDLE (1)",   "—",           "FALSE", "Standby, no cleaning"]
+    - ["ACTIVE (2)", "WAITING (2)", "FALSE", "Between pulses — interval_timer running"]
+    - ["ACTIVE (2)", "PULSING (1)", "TRUE",  "Pulse active — air blast into sleeve"]
+
+state_diagram: |
+  stateDiagram-v2
+      state FILTER {
+          [*] --> IDLE
+
+          IDLE --> ACTIVE : enabled = TRUE
+
+          state ACTIVE {
+              [*] --> WAITING
+              WAITING --> PULSING : interval_timer done
+              PULSING --> WAITING : pulse_timer done
+          }
+
+          ACTIVE --> IDLE : enabled = FALSE
+      }

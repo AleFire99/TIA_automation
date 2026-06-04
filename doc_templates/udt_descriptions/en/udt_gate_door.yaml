@@ -1,0 +1,46 @@
+udt: UDT_Gate_Door
+category: Gates
+category_order: 2
+udt_order: 1
+label: "Gate / Access Door"
+
+overview: |
+  `Gate_door` manages a pneumatic-latch gate in three states. The solenoid (`XY`)
+  controls the latch: energised = locked, de-energised = released. The gate is opened
+  and closed physically by the operator — there is no opening actuator. `ZSL` confirms
+  the physical closed position. While the gate is open, production permissives for the
+  guarded zone are withdrawn by the orchestrator.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Output — Bool (via UDT_Solenoid_valve)"
+      description: "Latch solenoid"
+      true: "Latch engaged — gate locked"
+      false: "Latch released — gate unlocked"
+  inputs:
+    - tag: ZSL
+      type: "Input — Bool"
+      description: "Closed position limit switch"
+      true: "Gate physically closed"
+      false: "Gate open"
+
+states:
+  headers: ["State", "Value", "XY.CMD.auto", "Description"]
+  rows:
+    - ["CLOSED_LOCKED",   "1", "TRUE",  "Solenoid energised — latch engaged"]
+    - ["CLOSED_UNLOCKED", "2", "FALSE", "Solenoid de-energised — operator can push open"]
+    - ["OPEN",            "3", "FALSE", "Gate physically open"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> CLOSED_LOCKED : ZSL=TRUE on startup
+          [*] --> OPEN : ZSL=FALSE on startup
+          CLOSED_LOCKED --> CLOSED_UNLOCKED : CMD.open & NOT interlocked
+          CLOSED_UNLOCKED --> CLOSED_LOCKED : CMD.close
+          CLOSED_UNLOCKED --> OPEN : ZSL falls (operator opens)
+          OPEN --> CLOSED_LOCKED : ZSL rises (operator closes)
+      }
