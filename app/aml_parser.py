@@ -25,7 +25,7 @@ def parse_aml(path: Path) -> dict:
     plc_device = (
         stations[0]["cpu"]["name"]
         if stations and stations[0].get("cpu")
-        else "PLC_1"
+        else (stations[0]["name"] if stations else "PLC_1")
     )
 
     return {"stations": stations, "grand_totals": grand, "plc_device": plc_device}

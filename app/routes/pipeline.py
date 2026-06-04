@@ -97,7 +97,7 @@ async def run_pipeline():
             t0 = time.monotonic()
             files_written = await _run_generate(project_name, rows)
             for msg in files_written:
-                yield _event({"type": "log", "level": "INFO", "text": msg})
+                yield _event({"type": "log", **msg})
             yield _event({"type": "step_done", "key": "generate",
                           "elapsed": f"{time.monotonic()-t0:.1f}s"})
 
@@ -200,7 +200,12 @@ def _create_project(project_name: str, tia_dir: str):
 
     plcs = project.get_plcs()
     if not plcs:
-        raise RuntimeError("No PLCs found after AML import — check hardware configuration in AML file")
+        raise RuntimeError(
+            "No CPU PLCs found after AML import. "
+            "AML must include a CPU module (S7-1x00, ET 200SP CPU variant, etc.). "
+            f"Station detected: '{session.plc_device}' — this appears to be a remote IO head (no CPU). "
+            "Add a CPU to your hardware configuration and re-export the AML."
+        )
     plc = plcs[0]
     logs.append({"level": "INFO", "text": f"Hardware imported — PLC: {plc.get_name()}"})
 
@@ -212,10 +217,14 @@ def _create_project(project_name: str, tia_dir: str):
 
 # ── Pipeline step implementations ─────────────────────────────────────────────
 
-async def _run_generate(project_name: str, rows) -> list[str]:
-    """Wrap generate_sources synchronously in a thread. Always stages to cfg.GENERATED_DIR."""
+async def _run_generate(project_name: str, rows) -> list[dict]:
+    """Wrap generate_sources synchronously in a thread. Always stages to cfg.GENERATED_DIR.
+
+    Returns list of {level, text} log dicts.
+    """
     def _sync():
         from pipeline.generate import generate_all
+        from pipeline.generate_tag_tables import validate
         from pipeline.resolve import load_udts, load_fbs, build_sig_lookup, detect_device_udts
 
         udts = load_udts()
@@ -243,11 +252,29 @@ async def _run_generate(project_name: str, rows) -> list[str]:
 
         out_dir = cfg.GENERATED_DIR / project_name
 
+        tag_errors, tag_warnings, _ = validate(rows)
+        msgs: list[dict] = []
+        for w in tag_warnings:
+            msgs.append({"level": "WARN", "text": f"Tag table: {w}"})
+        for e in tag_errors:
+            msgs.append({"level": "ERROR", "text": f"Tag table: {e}"})
+
         files = generate_all(
             rows=rows, top_udt_map=top_udt_map, udts=udts,
             ctrl_fbs=ctrl_fbs, sim_fbs=sim_fbs, out_dir=out_dir,
         )
-        return [f"Wrote {f}" for f in files]
+        for f in files:
+            msgs.append({"level": "INFO", "text": f"Wrote {f}"})
+
+        tag_files = [f for f in files if "PLC tags" in f]
+        if not tag_files:
+            msgs.append({
+                "level": "WARN",
+                "text": "No tag tables written — all IO rows have empty or invalid addresses. "
+                        "Fill in the Address column (%I0.0, %Q0.0, …) in the IO list.",
+            })
+
+        return msgs
 
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, _sync)
