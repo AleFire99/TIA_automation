@@ -1,14 +1,116 @@
 udt: UDT_DS_Valve
-category: Valves
+category: Valvole
 category_order: 1
 udt_order: 2
-label: DS Gate Valve
-description: |
-  Double-seat slide-gate valve with pneumatic double-acting actuator. Two solenoid
-  outputs (XYO to open, XYC to close) allow independent control of both strokes.
-  Position is confirmed by ZSL (closed) and ZSH (open) limit switches.
+label: "Valvola a Farfalla con Solenoide Doppio"
 
-  Because both actuator ports are actively controlled, the valve can hold mid-stroke.
-  The PLC FB supervises stroke time and raises a discrepancy alarm on feedback conflict.
-  Double-acting actuation is preferred where high differential pressure prevents
-  spring-return operation.
+overview: |
+  La valvola a farfalla DS è una valvola rotativa pneumatica con due solenoidi
+  indipendenti. `XYA` aziona l'attuatore in apertura; `XYB` lo aziona in chiusura.
+  Poiché l'attuatore è a doppio effetto (bistabile), entrambi i solenoidi rimangono
+  eccitati nelle rispettive posizioni stabili. Due finecorsa (`ZSL` chiuso, `ZSH`
+  aperto) forniscono il feedback di posizione. In stato di guasto entrambi i solenoidi
+  vengono diseccitati e il disco mantiene l'ultima posizione fisica.
+
+signals:
+  outputs:
+    - tag: XYA
+      type: "Uscita — Bool"
+      description: "Solenoide apertura"
+      true: "Aziona/mantiene il disco in posizione aperta"
+      false: "Solenoide diseccitato"
+    - tag: XYB
+      type: "Uscita — Bool"
+      description: "Solenoide chiusura"
+      true: "Aziona/mantiene il disco in posizione chiusa"
+      false: "Solenoide diseccitato"
+  inputs:
+    - tag: ZSL
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione chiusa"
+      true: "Valvola completamente chiusa"
+      false: "Valvola non in posizione chiusa"
+    - tag: ZSH
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione aperta"
+      true: "Valvola completamente aperta"
+      false: "Valvola non in posizione aperta"
+
+parameters:
+  - name: "actuator_timeout"
+    description: "Tempo massimo per raggiungere la posizione target"
+    default: "T#2s"
+  - name: "maintenance_threshold"
+    description: "Numero di movimenti prima dell'avviso di manutenzione"
+    default: "10000"
+
+states:
+  headers: ["Stato", "XYA", "XYB", "ZSL atteso", "ZSH atteso", "Descrizione"]
+  rows:
+    - ["CLOSED",  "FALSE", "TRUE",  "TRUE",       "FALSE",      "Disco chiuso, XYB mantiene posizione"]
+    - ["OPENING", "TRUE",  "FALSE", "(in trans.)", "(in trans.)", "XYA aziona il disco in apertura"]
+    - ["OPEN",    "TRUE",  "FALSE", "FALSE",      "TRUE",       "Disco completamente aperto, XYA mantiene posizione"]
+    - ["CLOSING", "FALSE", "TRUE",  "(in trans.)", "(in trans.)", "XYB aziona il disco in chiusura"]
+    - ["FAULT",   "FALSE", "FALSE", "—",          "—",          "Entrambi diseccitati; disco mantiene ultima posizione"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+      [*] --> FAULT : conflitto sensori all'avvio
+      NORMAL --> FAULT : allarme
+      FAULT --> NORMAL : ACK + sensori validi
+
+      state NORMAL {
+          [*] --> CLOSED : ZSL=TRUE, ZSH=FALSE
+          [*] --> OPEN : ZSH=TRUE, ZSL=FALSE
+          CLOSED --> OPENING : comando apertura
+          OPENING --> OPEN : ZSH=TRUE, ZSL=FALSE
+          OPEN --> CLOSING : comando chiusura
+          CLOSING --> CLOSED : ZSL=TRUE, ZSH=FALSE
+      }
+
+alarms:
+  - id: "DS-E01"
+    title: "Conflitto sensori"
+    condition: "ZSL = TRUE e ZSH = TRUE simultaneamente"
+    description: "Entrambi i sensori di posizione attivi contemporaneamente"
+    causes:
+      - "Guasto contemporaneo o cortocircuito dei sensori ZSL e ZSH"
+      - "Errore di cablaggio (ponticello tra ingressi o inversione segnali)"
+      - "Deformazione meccanica che mantiene entrambi i finecorsa attivi"
+      - "Infiltrazioni di umidità o sporco nei sensori"
+      - "Guasto della scheda I/O PLC (ingressi bloccati a TRUE)"
+  - id: "DS-E02"
+    title: "Discordanza posizione chiusa"
+    condition: "Valvola in stato CLOSED ma ZSL = FALSE"
+    description: "Il finecorsa di chiusura non è attivo nella posizione di riposo"
+    causes:
+      - "Guasto o disallineamento del finecorsa ZSL"
+      - "Ostruzione meccanica che impedisce la completa chiusura"
+      - "Solenoide XYB non mantiene la pressione sull'attuatore"
+  - id: "DS-E03"
+    title: "Discordanza posizione aperta"
+    condition: "Valvola in stato OPEN ma ZSH = FALSE"
+    description: "Il finecorsa di apertura non è attivo nella posizione aperta"
+    causes:
+      - "Guasto o disallineamento del finecorsa ZSH"
+      - "Solenoide XYA non mantiene la pressione sull'attuatore"
+      - "Perdita pneumatica che causa chiusura parziale"
+  - id: "DS-E04"
+    title: "Timeout movimento"
+    condition: "Movimento non completato entro actuator_timeout"
+    description: "L'attuatore non ha raggiunto la posizione target entro il tempo massimo"
+    causes:
+      - "Ostruzione meccanica che impedisce la corsa completa"
+      - "Mancanza alimentazione aria all'attuatore"
+      - "Perdita pneumatica o pressione insufficiente"
+      - "Solenoide XYA o XYB non commuta correttamente"
+      - "Attuatore danneggiato o grippato"
+      - "Timeout impostato troppo basso rispetto alla dinamica del sistema"
+  - id: "DS-W01"
+    title: "Manutenzione"
+    condition: "movement_counter ≥ maintenance_threshold"
+    description: "Intervallo di ispezione programmata raggiunto"
+    causes:
+      - "Il contatore cicli ha raggiunto la soglia configurata"
+      - "Azzerare con CMD.maintenance_reset dopo l'ispezione"

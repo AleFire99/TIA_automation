@@ -1,13 +1,77 @@
 udt: UDT_Pinch_Valve
-category: Valves
+category: Valvole
 category_order: 1
 udt_order: 3
-label: Pinch Valve
-description: |
-  Inflatable-sleeve pinch valve that closes by pressurising an elastomeric sleeve around
-  the flow bore. Because no metal components contact the process stream, pinch valves
-  are preferred for abrasive or sticky bulk materials.
+label: "Valvola a Manicotto"
 
-  A single solenoid output XY controls the inflation air supply. Position feedbacks ZSL
-  (closed / sleeve inflated) and ZSH (open / sleeve deflated) confirm the valve state.
-  The PLC FB supervises stroke time and raises a discrepancy alarm on feedback conflict.
+overview: |
+  La valvola a manicotto controlla il flusso comprimendo meccanicamente un tubo
+  flessibile. L'eccitazione del solenoide (`XY`) aziona l'attuatore pneumatico che
+  schiaccia il tubo chiudendolo; la diseccitazione rilascia il tubo ripristinando il
+  flusso. Un pressostato (`PSL`) conferma la posizione chiusa. La valvola è
+  normalmente aperta: richiede pressione d'aria attiva per rimanere chiusa.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Uscita — Bool"
+      description: "Comando solenoide attuatore"
+      true: "Eccita l'attuatore — tubo si schiaccia (valvola chiude)"
+      false: "Diseccita l'attuatore — tubo si libera (valvola apre)"
+  inputs:
+    - tag: PSL
+      type: "Ingresso — Bool"
+      description: "Pressostato posizione chiusa"
+      true: "Tubo completamente schiacciato (valvola chiusa)"
+      false: "Tubo libero (valvola aperta)"
+
+parameters:
+  - name: "actuator_timeout"
+    description: "Tempo massimo consentito all'attuatore per raggiungere la posizione target"
+    default: "T#2s"
+
+states:
+  headers: ["Stato", "XY", "PSL atteso", "Descrizione"]
+  rows:
+    - ["CLOSED",  "TRUE",  "TRUE",        "Tubo schiacciato, flusso bloccato"]
+    - ["OPENING", "FALSE", "(in trans.)", "Attuatore rilascia il tubo"]
+    - ["OPEN",    "FALSE", "FALSE",       "Tubo libero, flusso consentito"]
+    - ["CLOSING", "TRUE",  "(in trans.)", "Attuatore schiaccia il tubo"]
+    - ["FAULT",   "—",     "—",           "Uscite congelate; richiesta conferma operatore"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+      NORMAL --> FAULT : allarme
+      FAULT --> NORMAL : ACK + sensore valido
+
+      state NORMAL {
+          [*] --> CLOSED : PSL = TRUE
+          [*] --> OPEN : PSL = FALSE
+          CLOSED --> OPENING : comando apertura
+          OPENING --> OPEN : PSL = FALSE
+          OPEN --> CLOSING : comando chiusura
+          CLOSING --> CLOSED : PSL = TRUE
+      }
+
+alarms:
+  - id: "PV-E01"
+    title: "Discordanza posizione"
+    condition: "Valvola in stato stabile ma PSL non concorda"
+    description: "Il pressostato non corrisponde alla posizione attesa in stato stabile"
+    causes:
+      - "Guasto al pressostato PSL"
+      - "Problema di cablaggio (segnale invertito o interrotto)"
+      - "Disallineamento meccanico del pressostato"
+      - "Usura del tubo flessibile (non si schiaccia completamente)"
+      - "Pressione aria insufficiente per raggiungere il set-point del pressostato"
+  - id: "PV-E02"
+    title: "Timeout movimento"
+    condition: "Movimento non completato entro actuator_timeout"
+    description: "L'attuatore non ha raggiunto la posizione target entro il tempo massimo"
+    causes:
+      - "Ostruzione meccanica che impedisce la corsa completa"
+      - "Guasto al solenoide XY"
+      - "Perdita di alimentazione aria all'attuatore"
+      - "Tubo bloccato o danneggiato"
+      - "Timeout impostato troppo basso rispetto alla dinamica del sistema"

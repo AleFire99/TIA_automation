@@ -147,9 +147,13 @@ def _load_udt_descriptions() -> dict[str, dict]:
 
 
 def _render_instrument_appendix(plant: dict, manifest: dict, section: dict) -> list[str]:
-    """Generate appendix sections — one per instrument category, subsection per UDT."""
+    """Generate structured appendix sections — one per instrument category, subsection per UDT."""
     descs = _load_udt_descriptions()
     heading_level = section.get("heading_level", 1)
+
+    cat_hashes = "#" * heading_level
+    udt_hashes = "#" * (heading_level + 1)
+    sub_hashes = "#" * (heading_level + 2)
 
     # Collect devices per UDT across all areas
     devices_by_udt: dict[str, list[dict]] = {}
@@ -159,7 +163,6 @@ def _render_instrument_appendix(plant: dict, manifest: dict, section: dict) -> l
             udt = dev.get("udt") or "(unknown)"
             if udt not in devices_by_udt:
                 devices_by_udt[udt] = []
-            # Collect signal types (device_type values)
             sig_types: list[str] = []
             seen: set[str] = set()
             for sig in dev.get("signals", []):
@@ -177,56 +180,144 @@ def _render_instrument_appendix(plant: dict, manifest: dict, section: dict) -> l
     if not devices_by_udt:
         return []
 
-    # Group UDTs by category using description files; unknown UDTs go to "Other"
+    # Group UDTs by category
     categories: dict[str, list[dict]] = {}
     cat_order: dict[str, int] = {}
-    udt_order_map: dict[str, int] = {}
 
     for udt, devs in devices_by_udt.items():
         desc = descs.get(udt, {})
-        cat = desc.get("category", "Other")
+        cat = desc.get("category", "Altro")
         cat_ord = desc.get("category_order", 99)
         udt_ord = desc.get("udt_order", 99)
         if cat not in categories:
             categories[cat] = []
             cat_order[cat] = cat_ord
         categories[cat].append({"udt": udt, "desc": desc, "devices": devs, "udt_order": udt_ord})
-        udt_order_map[udt] = udt_ord
 
     sorted_cats = sorted(categories.keys(), key=lambda c: cat_order[c])
 
     lines: list[str] = []
     app_letters = iter(string.ascii_uppercase)
 
-    cat_hashes = "#" * heading_level
-    udt_hashes = "#" * (heading_level + 1)
-
     for cat in sorted_cats:
         letter = next(app_letters, "?")
-        lines.append(f"{cat_hashes} Appendix {letter} — {cat}\n")
+        lines.append(f"{cat_hashes} Appendice {letter} — {cat}\n")
 
         udts_in_cat = sorted(categories[cat], key=lambda x: x["udt_order"])
-        for entry in udts_in_cat:
+        for udt_idx, entry in enumerate(udts_in_cat, 1):
             udt = entry["udt"]
             desc = entry["desc"]
             devs = entry["devices"]
             label = desc.get("label", udt)
-            description = desc.get("description", "").strip()
+            prefix = f"{letter}.{udt_idx}"
 
-            lines.append(f"{udt_hashes} {label} ({udt})\n")
+            lines.append(f"{udt_hashes} {prefix} {label} ({udt})\n")
 
-            if description:
-                lines.append(description + "\n")
-            else:
-                lines.append(f"*No description available for {udt}.*\n")
+            overview = desc.get("overview", "").strip()
+            if overview:
+                lines.append(overview + "\n")
+            elif not desc.get("signals"):
+                # Fallback for legacy description-only YAMLs
+                old_desc = desc.get("description", "").strip()
+                if old_desc:
+                    lines.append(old_desc + "\n")
+            lines.append("")
 
-            lines.append(f"**Instances in this project ({len(devs)}):**\n")
+            # A.x.1 Segnali di Controllo
+            signals = desc.get("signals", {})
+            if signals:
+                lines.append(f"{sub_hashes} {prefix}.1 Segnali di Controllo\n")
+                outputs = signals.get("outputs", [])
+                inputs = signals.get("inputs", [])
+                if outputs:
+                    lines.append("**Output**\n")
+                    for sig in outputs:
+                        tag = sig.get("tag", "")
+                        sig_type = sig.get("type", "Uscita")
+                        sig_desc = sig.get("description", "")
+                        lines.append(f"- **`{tag}`** *({sig_type})*: {sig_desc}")
+                        if sig.get(True):   # YAML parses bare `true:` key as Python True
+                            lines.append(f"  - `TRUE` — {sig[True]}")
+                        if sig.get(False):  # YAML parses bare `false:` key as Python False
+                            lines.append(f"  - `FALSE` — {sig[False]}")
+                    lines.append("")
+                if inputs:
+                    lines.append("**Input**\n")
+                    for sig in inputs:
+                        tag = sig.get("tag", "")
+                        sig_type = sig.get("type", "Ingresso")
+                        sig_desc = sig.get("description", "")
+                        lines.append(f"- **`{tag}`** *({sig_type})*: {sig_desc}")
+                        if sig.get(True):
+                            lines.append(f"  - `TRUE` — {sig[True]}")
+                        if sig.get(False):
+                            lines.append(f"  - `FALSE` — {sig[False]}")
+                    lines.append("")
+
+            # A.x.2 Parametri di Controllo
+            parameters = desc.get("parameters", [])
+            if parameters:
+                lines.append(f"{sub_hashes} {prefix}.2 Parametri di Controllo\n")
+                lines.extend(_render_table(
+                    [
+                        {"key": "name",        "label": "Parametro"},
+                        {"key": "default",     "label": "Default"},
+                        {"key": "description", "label": "Descrizione"},
+                    ],
+                    parameters,
+                ))
+
+            # A.x.3 Stati e Uscite
+            states = desc.get("states", {})
+            if states:
+                lines.append(f"{sub_hashes} {prefix}.3 Stati e Uscite\n")
+                headers = states.get("headers", [])
+                rows_raw = states.get("rows", [])
+                if headers and rows_raw:
+                    cols = [{"key": str(i), "label": h} for i, h in enumerate(headers)]
+                    rows_dicts = [{str(i): cell for i, cell in enumerate(row)} for row in rows_raw]
+                    lines.extend(_render_table(cols, rows_dicts))
+
+            # A.x.4 Diagramma di Stato
+            state_diagram = desc.get("state_diagram", "").strip()
+            if state_diagram:
+                lines.append(f"{sub_hashes} {prefix}.4 Diagramma di Stato\n")
+                lines.append("```mermaid")
+                for diag_line in state_diagram.splitlines():
+                    lines.append(diag_line)
+                lines.append("```")
+                lines.append("")
+
+            # A.x.5 Allarmi
+            alarms = desc.get("alarms", [])
+            if alarms:
+                lines.append(f"{sub_hashes} {prefix}.5 Allarmi\n")
+                lines.extend(_render_table(
+                    [
+                        {"key": "id",          "label": "ID"},
+                        {"key": "title",       "label": "Titolo"},
+                        {"key": "condition",   "label": "Condizione"},
+                        {"key": "description", "label": "Descrizione"},
+                    ],
+                    alarms,
+                ))
+                # Per-alarm causes
+                for alarm in alarms:
+                    causes = alarm.get("causes", [])
+                    if causes:
+                        lines.append(f"**Possibili Cause — {alarm['id']} – {alarm.get('title', '')}**\n")
+                        for cause in causes:
+                            lines.append(f"- {cause}")
+                        lines.append("")
+
+            # A.x.6 Istanze nel Progetto
+            lines.append(f"{sub_hashes} {prefix}.6 Istanze nel Progetto ({len(devs)})\n")
             lines.extend(_render_table(
                 [
                     {"key": "tag",         "label": "Tag"},
                     {"key": "area",        "label": "Area"},
-                    {"key": "description", "label": "Description"},
-                    {"key": "signals",     "label": "Signal Types"},
+                    {"key": "description", "label": "Descrizione"},
+                    {"key": "signals",     "label": "Segnali"},
                 ],
                 devs,
             ))

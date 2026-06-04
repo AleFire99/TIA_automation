@@ -5,7 +5,7 @@ revision_source: plant_revision
 author: "NTE Process Engineering"
 doc_code: "{{ plant.project.get('doc_code', '') }}"
 company: "{{ plant.project.get('customer') or 'NTE' }}"
-lang: "english"
+lang: "italian"
 toc: true
 
 sections:

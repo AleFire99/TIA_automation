@@ -1,14 +1,111 @@
 udt: UDT_SS_Valve
-category: Valves
+category: Valvole
 category_order: 1
 udt_order: 1
-label: SS Gate Valve
-description: |
-  Single-seat slide-gate valve actuated pneumatically with spring return. Position
-  is confirmed by two limit switches: ZSL (closed feedback) and ZSH (open feedback).
-  The solenoid valve XY energises the actuator to open the gate; spring return closes
-  on de-energisation or air loss, providing a fail-closed safe state.
+label: "Valvola a Farfalla con Solenoide Singolo"
 
-  The PLC FB monitors both feedbacks simultaneously. A discrepancy alarm is raised if
-  both ZSL and ZSH are active at the same time, or if neither is active after the
-  configured stroke time has elapsed.
+overview: |
+  La valvola a farfalla SS è una valvola rotativa pneumatica con singolo solenoide.
+  L'eccitazione di `XY` aziona l'attuatore per aprire il disco; la diseccitazione
+  permette alla molla di chiuderlo. Due finecorsa (`ZSL` chiuso, `ZSH` aperto)
+  forniscono il feedback di posizione. Un contatore di cicli attiva un avviso di
+  manutenzione al raggiungimento della soglia configurata.
+
+signals:
+  outputs:
+    - tag: XY
+      type: "Uscita — Bool"
+      description: "Comando solenoide attuatore"
+      true: "Eccita l'attuatore — disco si apre"
+      false: "Diseccita l'attuatore — molla riporta il disco in chiusura"
+  inputs:
+    - tag: ZSL
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione chiusa"
+      true: "Valvola completamente chiusa"
+      false: "Valvola non in posizione chiusa"
+    - tag: ZSH
+      type: "Ingresso — Bool"
+      description: "Finecorsa posizione aperta"
+      true: "Valvola completamente aperta"
+      false: "Valvola non in posizione aperta"
+
+parameters:
+  - name: "actuator_timeout"
+    description: "Tempo massimo per raggiungere la posizione target"
+    default: "T#2s"
+  - name: "maintenance_threshold"
+    description: "Numero di movimenti prima dell'avviso di manutenzione"
+    default: "10000"
+
+states:
+  headers: ["Stato", "XY", "ZSL atteso", "ZSH atteso", "Descrizione"]
+  rows:
+    - ["CLOSED",  "FALSE", "TRUE",       "FALSE",      "Disco chiuso, flusso bloccato"]
+    - ["OPENING", "TRUE",  "(in trans.)", "(in trans.)", "Attuatore ruota il disco verso apertura"]
+    - ["OPEN",    "TRUE",  "FALSE",      "TRUE",       "Disco completamente aperto, flusso consentito"]
+    - ["CLOSING", "FALSE", "(in trans.)", "(in trans.)", "Molla riporta il disco in chiusura"]
+    - ["FAULT",   "—",     "—",          "—",          "Uscite congelate; richiesta conferma operatore"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+      [*] --> FAULT : conflitto sensori all'avvio
+      NORMAL --> FAULT : allarme
+      FAULT --> NORMAL : ACK + sensori validi
+
+      state NORMAL {
+          [*] --> CLOSED : ZSL=TRUE, ZSH=FALSE
+          [*] --> OPEN : ZSH=TRUE, ZSL=FALSE
+          CLOSED --> OPENING : comando apertura
+          OPENING --> OPEN : ZSH=TRUE, ZSL=FALSE
+          OPEN --> CLOSING : comando chiusura
+          CLOSING --> CLOSED : ZSL=TRUE, ZSH=FALSE
+      }
+
+alarms:
+  - id: "SS-E01"
+    title: "Conflitto sensori"
+    condition: "ZSL = TRUE e ZSH = TRUE simultaneamente"
+    description: "Entrambi i sensori di posizione attivi contemporaneamente"
+    causes:
+      - "Guasto contemporaneo o cortocircuito dei sensori ZSL e ZSH"
+      - "Errore di cablaggio (ponticello tra ingressi o inversione segnali)"
+      - "Deformazione meccanica che mantiene entrambi i finecorsa attivi"
+      - "Infiltrazioni di umidità o sporco nei sensori"
+      - "Guasto della scheda I/O PLC (ingressi bloccati a TRUE)"
+  - id: "SS-E02"
+    title: "Discordanza posizione chiusa"
+    condition: "Valvola in stato CLOSED ma ZSL = FALSE"
+    description: "Il finecorsa di chiusura non è attivo nella posizione di riposo"
+    causes:
+      - "Guasto o disallineamento del finecorsa ZSL"
+      - "Ostruzione meccanica che impedisce la completa chiusura"
+      - "Guasto della molla di ritorno"
+      - "Valvola che si apre per perdita pneumatica in un attuatore a doppio effetto"
+  - id: "SS-E03"
+    title: "Discordanza posizione aperta"
+    condition: "Valvola in stato OPEN ma ZSH = FALSE"
+    description: "Il finecorsa di apertura non è attivo nella posizione aperta"
+    causes:
+      - "Guasto o disallineamento del finecorsa ZSH"
+      - "Solenoide XY che non mantiene l'attuatore in posizione aperta"
+      - "Perdita pneumatica che causa chiusura parziale"
+  - id: "SS-E04"
+    title: "Timeout movimento"
+    condition: "Movimento non completato entro actuator_timeout"
+    description: "L'attuatore non ha raggiunto la posizione target entro il tempo massimo"
+    causes:
+      - "Ostruzione meccanica che impedisce la corsa completa"
+      - "Mancanza alimentazione aria all'attuatore"
+      - "Perdita pneumatica o pressione insufficiente"
+      - "Solenoide XY non commuta correttamente"
+      - "Attuatore danneggiato o grippato"
+      - "Timeout impostato troppo basso rispetto alla dinamica del sistema"
+  - id: "SS-W01"
+    title: "Manutenzione"
+    condition: "movement_counter ≥ maintenance_threshold"
+    description: "Intervallo di ispezione programmata raggiunto"
+    causes:
+      - "Il contatore cicli ha raggiunto la soglia configurata"
+      - "Azzerare con CMD.maintenance_reset dopo l'ispezione"

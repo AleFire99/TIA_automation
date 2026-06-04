@@ -1,13 +1,35 @@
 udt: UDT_Solenoid_valve
-category: Valves
+category: Valvole
 category_order: 1
 udt_order: 4
-label: Solenoid Valve
-description: |
-  Direct-acting or pilot-operated solenoid valve without position feedback. Used
-  for auxiliary pneumatic circuits (aeration pads, air jets, purge nozzles) where
-  positional confirmation is not required.
+label: "Elettrovalvola"
 
-  A single digital output XY energises the solenoid coil. The PLC FB provides manual
-  override capability from the HMI. No stroke-time supervision is performed as the
-  valve is assumed to respond within the PLC scan cycle.
+overview: |
+  La valvola a solenoide è una valvola on/off a controllo diretto. Una bobina
+  elettromagnetica aziona uno stantuffo per aprire o chiudere la porta della valvola.
+  Non è presente alcun sensore di posizione — lo stato è desunto dal comando. È
+  l'attuatore base usato come sotto-componente in altri moduli della libreria.
+
+signals:
+  outputs:
+    - tag: out
+      type: "Uscita — Bool"
+      description: "Comando fisico bobina"
+      true: "Bobina eccitata — valvola aperta"
+      false: "Bobina diseccitata — valvola chiusa (ritorno a molla)"
+
+states:
+  headers: ["Stato", "out", "Descrizione"]
+  rows:
+    - ["CLOSED (1)", "FALSE", "Valvola chiusa, nessun flusso"]
+    - ["OPEN (3)",   "TRUE",  "Valvola aperta, flusso consentito"]
+
+state_diagram: |
+  stateDiagram-v2
+      [*] --> NORMAL
+
+      state NORMAL {
+          [*] --> CLOSED
+          CLOSED --> OPEN : comando apertura
+          OPEN --> CLOSED : comando rimosso
+      }
