@@ -31,6 +31,52 @@ def parse_aml(path: Path) -> dict:
     return {"stations": stations, "grand_totals": grand, "plc_device": plc_device}
 
 
+def compute_aml_addresses(stations: list[dict]) -> dict[str, list[str]]:
+    """Derive sequential PLC addresses from parsed AML station/module data.
+
+    Returns pools per IO type:
+        {"DI": ["%I0.0", ...], "DO": ["%Q0.0", ...],
+         "AI": ["%IW0", ...],  "AO": ["%QW0", ...]}
+
+    Modules are processed in PositionNumber order across all stations.
+    DI/DO use separate bit-addressed byte counters.
+    AI/AO use separate word (2-byte) counters.
+    """
+    pool: dict[str, list[str]] = {"DI": [], "DO": [], "AI": [], "AO": []}
+    di_byte = do_byte = ai_byte = ao_byte = 0
+
+    all_modules = []
+    for s in stations:
+        all_modules.extend(s.get("modules", []))
+    all_modules.sort(key=lambda m: m.get("position", 0))
+
+    for mod in all_modules:
+        di_ch = mod.get("di", 0)
+        do_ch = mod.get("do", 0)
+        ai_ch = mod.get("ai", 0)
+        ao_ch = mod.get("ao", 0)
+
+        for i in range(di_ch):
+            pool["DI"].append(f"%I{di_byte + i // 8}.{i % 8}")
+        if di_ch:
+            di_byte += (di_ch + 7) // 8
+
+        for i in range(do_ch):
+            pool["DO"].append(f"%Q{do_byte + i // 8}.{i % 8}")
+        if do_ch:
+            do_byte += (do_ch + 7) // 8
+
+        for i in range(ai_ch):
+            pool["AI"].append(f"%IW{ai_byte + i * 2}")
+        ai_byte += ai_ch * 2
+
+        for i in range(ao_ch):
+            pool["AO"].append(f"%QW{ao_byte + i * 2}")
+        ao_byte += ao_ch * 2
+
+    return pool
+
+
 # ── internal helpers ──────────────────────────────────────────────────────────
 
 def _attr_val(elem: ET.Element, name: str) -> str | None:

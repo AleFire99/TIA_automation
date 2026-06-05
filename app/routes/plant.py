@@ -49,6 +49,12 @@ async def upload_plant(file: UploadFile = File(...)):
     # Resolve devices from plant rows
     rows = plant_model_to_rows(plant)
     session.parsed_rows = rows
+
+    # If AML already uploaded, apply hardware addresses/cpu/tag_table now
+    if session.aml_stations and session.plc_device:
+        from app.routes.files import _apply_aml_to_rows
+        _apply_aml_to_rows(rows, session.aml_stations, session.plc_device)
+
     session.devices = _resolve_devices(rows, plant)
 
     return {
