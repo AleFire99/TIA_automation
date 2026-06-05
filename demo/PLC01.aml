@@ -1,0 +1,1107 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CAEXFile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="CAEX_ClassModel_V2.15.xsd" FileName="PLC01.aml" SchemaVersion="2.15">
+  <AdditionalInformation>
+    <WriterHeader>
+      <WriterName>TIA Selection Tool</WriterName>
+      <WriterID>FED65893-2424-4D18-96D1-BF30D6877D86:V1.0</WriterID>
+      <WriterVendor>Siemens AG</WriterVendor>
+      <WriterVendorURL>www.siemens.com</WriterVendorURL>
+      <WriterVersion>2026</WriterVersion>
+      <WriterRelease>2026.5.0.30167</WriterRelease>
+      <LastWritingDateTime>2026-06-04T21:23:17</LastWritingDateTime>
+    </WriterHeader>
+  </AdditionalInformation>
+  <AdditionalInformation AutomationMLVersion="2.0" />
+  <AdditionalInformation DocumentVersions="Recommendations">
+    <Document DocumentIdentifier="AR APC" Version="1.4.0" />
+  </AdditionalInformation>
+  <InstanceHierarchy Name="Project">
+    <InternalElement ID="cc0e4d91-c5fe-4248-981d-ca9c332550b7" Name="Project">
+      <InternalElement ID="a321be9a-b6f7-4d0f-8684-99a8189298fb" Name="Group_1">
+        <InternalElement ID="95ca1dbb-7bc4-433a-b494-3a1f96b36b97" Name="ET 200SP">
+          <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+            <Value>System:Device.ET200SP</Value>
+          </Attribute>
+          <InternalElement ID="73222efb-1f3f-4d46-a4f2-da1e55d47ab3" Name="Stand.sectionalRail35mmLength483mm_0">
+            <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+              <Value>System:Rack.ET200SP</Value>
+            </Attribute>
+            <Attribute Name="TypeName" AttributeDataType="xs:string">
+              <Value>Rail</Value>
+            </Attribute>
+            <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+              <Value>False</Value>
+            </Attribute>
+            <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+              <Value>0</Value>
+            </Attribute>
+            <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+              <Value>+</Value>
+            </Attribute>
+            <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+              <Value>-UF01</Value>
+            </Attribute>
+            <InternalElement ID="3b4bc37e-fc10-417a-8066-cc9a10830b61" Name="ET 200SP">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>1</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>CPU1510SP-1PN200KBProg.1MBData</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 510-1DK03-0AB0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K01</Value>
+              </Attribute>
+              <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                <Value>CPU</Value>
+              </Attribute>
+              <InternalElement ID="d5a3f6a2-0463-4a1b-b87d-626a2736f746" Name="X1">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="Label" AttributeDataType="xs:string">
+                  <Value>X1</Value>
+                </Attribute>
+                <ExternalInterface ID="2aae382c-7491-43aa-b891-dd3173b92f80" Name="LogicalEndPoint_Interface" RefBaseClassPath="CommunicationInterfaceClassLib/LogicalEndPoint" />
+                <InternalElement ID="84640c72-35ab-4beb-bd00-84d395cc5998" Name="P3">
+                  <Attribute Name="Label" AttributeDataType="xs:string">
+                    <Value>P3</Value>
+                  </Attribute>
+                  <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                  <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                    <Value>True</Value>
+                  </Attribute>
+                  <ExternalInterface ID="7ae8f35d-ff57-41e5-b5d9-727a03e6018b" Name="CommunicationPortInterface" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/CommunicationPortInterface" />
+                  <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/CommunicationPort" />
+                </InternalElement>
+                <InternalElement ID="99554904-43fe-4ac6-b927-d24b99d09088" Name="X1">
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Ethernet</Value>
+                  </Attribute>
+                  <Attribute Name="IpProtocolSelection" AttributeDataType="xs:string">
+                    <Value>Project</Value>
+                  </Attribute>
+                  <ExternalInterface ID="afa6c144-30b7-483e-a77d-0f72f389edb3" Name="LogicalEndPoint_Node" RefBaseClassPath="CommunicationInterfaceClassLib/LogicalEndPoint" />
+                  <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/Node" />
+                </InternalElement>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/CommunicationInterface" />
+              </InternalElement>
+              <InternalElement ID="4e66561d-f388-41f3-9029-6e91e7cbe152" Name="ET200SPBusadapterBA2xRJ45_127">
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>127</Value>
+                </Attribute>
+                <Attribute Name="TypeName" AttributeDataType="xs:string">
+                  <Value>ET200SPBusadapterBA2xRJ45</Value>
+                </Attribute>
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>False</Value>
+                </Attribute>
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6AR00-0AA0</Value>
+                </Attribute>
+                <InternalElement ID="784560c6-113a-4061-a6a5-52ea75f0b702" Name="X1">
+                  <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                    <Value>True</Value>
+                  </Attribute>
+                  <Attribute Name="Label" AttributeDataType="xs:string">
+                    <Value>X1</Value>
+                  </Attribute>
+                  <ExternalInterface ID="7d72e027-36be-4cae-8c60-ba359a563b85" Name="LogicalEndPoint_Interface" RefBaseClassPath="CommunicationInterfaceClassLib/LogicalEndPoint" />
+                  <InternalElement ID="a787fe53-799f-4656-9398-990325bdcd6f" Name="P1 R">
+                    <Attribute Name="Label" AttributeDataType="xs:string">
+                      <Value>P1 R</Value>
+                    </Attribute>
+                    <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                      <Value>0</Value>
+                    </Attribute>
+                    <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                      <Value>True</Value>
+                    </Attribute>
+                    <ExternalInterface ID="b7981f40-ad01-462b-ada1-7ae43ce1a484" Name="CommunicationPortInterface" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/CommunicationPortInterface" />
+                    <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/CommunicationPort" />
+                  </InternalElement>
+                  <InternalElement ID="4e46df6b-1102-4142-a347-0767b4fb6876" Name="P2 R">
+                    <Attribute Name="Label" AttributeDataType="xs:string">
+                      <Value>P2 R</Value>
+                    </Attribute>
+                    <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                      <Value>1</Value>
+                    </Attribute>
+                    <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                      <Value>True</Value>
+                    </Attribute>
+                    <ExternalInterface ID="b81a0469-7307-4dc4-aaf7-3bf030a95bed" Name="CommunicationPortInterface" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/CommunicationPortInterface" />
+                    <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/CommunicationPort" />
+                  </InternalElement>
+                  <InternalElement ID="5d5342f8-bfa9-4ff7-8be2-cb844e9bfb2f" Name="X1">
+                    <Attribute Name="Type" AttributeDataType="xs:string">
+                      <Value>Ethernet</Value>
+                    </Attribute>
+                    <Attribute Name="IpProtocolSelection" AttributeDataType="xs:string">
+                      <Value>Project</Value>
+                    </Attribute>
+                    <ExternalInterface ID="cc820ba2-2172-470d-a574-9e561cf69a9b" Name="LogicalEndPoint_Node" RefBaseClassPath="CommunicationInterfaceClassLib/LogicalEndPoint" />
+                    <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/Node" />
+                  </InternalElement>
+                  <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/CommunicationInterface" />
+                </InternalElement>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="5addc8d8-e324-4485-9b58-f80f0d5ffc81" Name="SIMATICS7MemoryCard12MB">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 954-8LE04-0AA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="fc80002b-deb5-48b9-af31-9f9a3e3ad839" Name="ET200SPDI8x24VDCBasicPU1_2">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>2</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDI8x24VDCBasicPU1_2</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 131-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K02</Value>
+              </Attribute>
+              <InternalElement ID="3dad30a3-e3a9-4bd1-b868-2ea4025a9979" Name="ET200SPDI8x24VDCBasicPU1_2">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="15a85285-b172-4622-b668-00c8212432e8" Name="Channel_DI_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="1a8a5d0b-f52c-4ef4-960a-33165074bb14" Name="Channel_DI_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="e40fa21a-c229-47a8-b477-dea4983894d0" Name="Channel_DI_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="e1a25b9c-6857-49bf-ac8b-41ee747102a0" Name="Channel_DI_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="2b41b446-0f2f-4702-91c1-f50c729aee3f" Name="Channel_DI_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="d050d44a-ba4d-4dde-b410-b4f7f959a43f" Name="Channel_DI_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="b72c821b-6bb7-4724-b656-b3bb3a59c4c3" Name="Channel_DI_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="edf8fe5c-aeb6-464e-94df-e58ce7cd0cc5" Name="Channel_DI_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="a7884786-564a-459c-b2ed-a520cdf4c536" Name="BaseUnitTypeA0BU15-P16+A0+2D_1">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0DA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="a3a2e001-7d53-4907-ac65-98c055a3e059" Name="ET200SPDI8x24VDCBasicPU1_3">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>3</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDI8x24VDCBasicPU1_3</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 131-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K03</Value>
+              </Attribute>
+              <InternalElement ID="23b1b55c-c794-451d-a2cc-282a3be7f6ce" Name="ET200SPDI8x24VDCBasicPU1_3">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="bfbea934-d070-4008-9259-82e0a86098b1" Name="Channel_DI_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="296c17bf-ce30-4761-af5c-919dee5633ce" Name="Channel_DI_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="85258416-27ae-4ccc-aafc-ddbb0a2ee723" Name="Channel_DI_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="d95a8e47-37c2-468a-af22-10d10e53a2b5" Name="Channel_DI_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="05e28781-db4b-4f38-910a-1a2be7829167" Name="Channel_DI_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="b9f79fc8-b34d-47c3-8912-b4a945a396e9" Name="Channel_DI_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="e3d28a32-2d48-44b3-8039-87fdbed79fea" Name="Channel_DI_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="5d90d26b-2bfc-4e39-908c-45a6415455c8" Name="Channel_DI_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="2402d071-9bcf-40aa-b9f7-6bd84bcc1f04" Name="BaseUnitTypeA0BU15-P16+A0+2B_1">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0BA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="52a4a5fa-67bb-4bff-8d21-58d423d8d80b" Name="ET200SPDI8x24VDCBasicPU1_4">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>4</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDI8x24VDCBasicPU1_4</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 131-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K04</Value>
+              </Attribute>
+              <InternalElement ID="fd70bb26-892d-4768-acc3-f7f76008b157" Name="ET200SPDI8x24VDCBasicPU1_4">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="5f7bcbc6-e8a9-4db3-a96c-35768c0980cb" Name="Channel_DI_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="b2102996-d6a3-415b-866c-f22ec0efb4df" Name="Channel_DI_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="d7a19a98-f160-4d39-96b9-39e56a6a6551" Name="Channel_DI_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="031e3eeb-811a-4fe4-a4d3-e8deb0adaf3f" Name="Channel_DI_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="96c6ff91-8aa3-4ff3-8d48-d84d84785a9f" Name="Channel_DI_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="d0ccdfca-6c4e-49d3-8a8f-b2aaeeb1e2fb" Name="Channel_DI_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="78cd8932-1853-400e-b690-aa34055e8c5a" Name="Channel_DI_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="7aa43d02-3e21-40b6-b9cf-da9dbc37f896" Name="Channel_DI_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Input</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="8b04f376-fc5b-42c3-9768-5bf88bff5f93" Name="BaseUnitTypeA0BU15-P16+A0+2B_2">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0BA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="5a098319-c00a-4d08-b168-aa5cd1b8e0ea" Name="ET200SPDQ8x24VDC/05ABasicPU1_5">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>5</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDQ8x24VDC/05ABasicPU1_5</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 132-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K05</Value>
+              </Attribute>
+              <InternalElement ID="87cfd147-f59c-456b-8d0a-28b00812082f" Name="ET200SPDQ8x24VDC/05ABasicPU1_5">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="3fcfced3-7ac7-479e-9fc5-afc9cbac481b" Name="Channel_DO_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="b89fe789-5003-4f69-9027-0fd87af5cd5a" Name="Channel_DO_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="c21dd49d-b265-4576-8f0f-3665e3bdb4c6" Name="Channel_DO_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="b59d4f43-89b2-4d97-9062-cd24217c16c1" Name="Channel_DO_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="cc9b2d71-5578-4fa2-ad35-6dc10fc443d7" Name="Channel_DO_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="9654345a-d467-4b22-bd5a-2bb268b3cb8f" Name="Channel_DO_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="9fc20703-5495-47da-8858-5fd5c49ecc7e" Name="Channel_DO_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="92908588-7ab7-4765-ba56-00cb444fd6f1" Name="Channel_DO_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="1bcccf23-5689-4a5d-9135-ffa1dd3ce7b9" Name="BaseUnitTypeA0BU15-P16+A0+2D_2">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0DA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="782b5fee-433b-4ed7-a2c3-1c4781eec0a8" Name="ET200SPDQ8x24VDC/05ABasicPU1_6">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>6</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDQ8x24VDC/05ABasicPU1_6</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 132-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K06</Value>
+              </Attribute>
+              <InternalElement ID="8cf0c1c7-1c05-4de4-b0ac-1bf919fb5ed2" Name="ET200SPDQ8x24VDC/05ABasicPU1_6">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="86b53f1c-6cf2-4968-9178-51917cddbed6" Name="Channel_DO_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="f7461ca1-5967-4e41-a35c-5ac69f9b9f96" Name="Channel_DO_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="d52225e3-1f82-4ac6-9507-3c45665170e5" Name="Channel_DO_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="7e8aed0d-4b00-4b9a-b5a5-90994806bee6" Name="Channel_DO_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="2de3432e-73ff-45e4-8510-15d2095ae5e3" Name="Channel_DO_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="11b39edf-604f-4d94-8ed3-23fc6447a7c9" Name="Channel_DO_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="0aabc039-dc10-40c0-99a0-250b28ca4048" Name="Channel_DO_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="5c411d4f-bc73-4191-a98e-4a35c2f904a5" Name="Channel_DO_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="4b135e03-1eb2-496e-a8fa-f68c04ae0650" Name="BaseUnitTypeA0BU15-P16+A0+2B_3">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0BA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <InternalElement ID="31f48b11-5760-4428-8250-c83fd688969a" Name="ET200SPDQ8x24VDC/05ABasicPU1_7">
+              <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                <Value>7</Value>
+              </Attribute>
+              <Attribute Name="TypeName" AttributeDataType="xs:string">
+                <Value>ET200SPDQ8x24VDC/05ABasicPU1_7</Value>
+              </Attribute>
+              <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                <Value>False</Value>
+              </Attribute>
+              <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                <Value>OrderNumber:6ES7 132-6BF01-0AA0</Value>
+              </Attribute>
+              <Attribute Name="LocationIdentifier IEC" AttributeDataType="xs:string">
+                <Value>+</Value>
+              </Attribute>
+              <Attribute Name="ProductDesignation IEC" AttributeDataType="xs:string">
+                <Value>-K07</Value>
+              </Attribute>
+              <InternalElement ID="4e287b8b-6ef3-454e-ac64-b4272c178279" Name="ET200SPDQ8x24VDC/05ABasicPU1_7">
+                <Attribute Name="BuiltIn" AttributeDataType="xs:boolean">
+                  <Value>True</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <ExternalInterface ID="d2052de4-d7df-4d23-ab3a-7264a5b97a9b" Name="Channel_DO_0" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>0</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="ef7bb710-e848-4936-9294-c64e69ed73d8" Name="Channel_DO_1" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="44f9969b-fa9e-4e8c-9c59-6e4ae309b4d2" Name="Channel_DO_2" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>2</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="50f27789-d456-439f-b384-5f14e5b71487" Name="Channel_DO_3" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>3</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="a923a243-0623-4845-b54b-cd7ee9f2cab6" Name="Channel_DO_4" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>4</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="f6d8041b-f58a-4019-8976-8a55264843ee" Name="Channel_DO_5" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>5</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="cf32587b-fe5b-4b6e-ae46-d57fb5c73a1d" Name="Channel_DO_6" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>6</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <ExternalInterface ID="8a9d0eb0-ae91-4142-b645-4f5274395aab" Name="Channel_DO_7" RefBaseClassPath="AutomationProjectConfigurationInterfaceClassLib/Channel">
+                  <Attribute Name="IoType" AttributeDataType="xs:string">
+                    <Value>Output</Value>
+                  </Attribute>
+                  <Attribute Name="Type" AttributeDataType="xs:string">
+                    <Value>Digital</Value>
+                  </Attribute>
+                  <Attribute Name="Length" AttributeDataType="xs:int">
+                    <Value>1</Value>
+                  </Attribute>
+                  <Attribute Name="Number" AttributeDataType="xs:int">
+                    <Value>7</Value>
+                  </Attribute>
+                </ExternalInterface>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <InternalElement ID="5f2b3e2f-4d81-4dac-9cf9-be7978e34815" Name="BaseUnitTypeA0BU15-P16+A0+2B_4">
+                <Attribute Name="TypeIdentifier" AttributeDataType="xs:string">
+                  <Value>OrderNumber:6ES7 193-6BP00-0BA0</Value>
+                </Attribute>
+                <Attribute Name="PositionNumber" AttributeDataType="xs:int">
+                  <Value>1</Value>
+                </Attribute>
+                <Attribute Name="DeviceItemType" AttributeDataType="xs:string">
+                  <Value>Accessory</Value>
+                </Attribute>
+                <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+              </InternalElement>
+              <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+            </InternalElement>
+            <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceItem" />
+          </InternalElement>
+          <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/Device" />
+        </InternalElement>
+        <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/DeviceUserFolder" />
+      </InternalElement>
+      <SupportedRoleClass RefRoleClassPath="AutomationProjectConfigurationRoleClassLib/AutomationProject" />
+    </InternalElement>
+  </InstanceHierarchy>
+</CAEXFile>

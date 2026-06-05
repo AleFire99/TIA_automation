@@ -1,5 +1,6 @@
 generated/
 demo/output/
+_mermaid_cache/
 app/static/
 frontend/node_modules/
 frontend/dist/

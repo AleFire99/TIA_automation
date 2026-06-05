@@ -16,7 +16,7 @@ from pipeline.resolve import (
     detect_device_udts,
 )
 from app.state import session, DeviceEntry as StateDevice
-from app.aml_parser import parse_aml
+from app.aml_parser import parse_aml, compute_aml_addresses
 
 router = APIRouter(tags=["files"])
 
@@ -86,9 +86,13 @@ async def upload_aml(file: UploadFile):
     session.plc_device = plc_name
     session.aml_stations = hw.get("stations", [])
 
-    # Auto-resolve devices if xlsx already loaded
+    # Apply AML data to rows if already loaded (plant.json or xlsx path)
+    addresses_assigned = 0
     devices = []
     if session.parsed_rows:
+        addresses_assigned = _apply_aml_to_rows(
+            session.parsed_rows, hw["stations"], plc_name
+        )
         devices = _resolve_devices(session.parsed_rows)
         session.devices = devices
 
@@ -97,6 +101,7 @@ async def upload_aml(file: UploadFile):
         "plc_device": plc_name,
         "stations": hw["stations"],
         "grand_totals": hw["grand_totals"],
+        "addresses_assigned": addresses_assigned,
         "devices": [_device_to_dict(d) for d in devices],
     }
 
@@ -114,6 +119,39 @@ async def reset_uploads():
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
+
+_TAG_TABLE_NAMES = {
+    "DI": "DigitalInputs",
+    "DO": "DigitalOutputs",
+    "AI": "AnalogInputs",
+    "AO": "AnalogOutputs",
+}
+
+
+def _apply_aml_to_rows(rows, stations: list[dict], plc_name: str) -> int:
+    """Fill empty cpu / tag_table / address fields on rows from AML data.
+
+    Only touches fields that are currently empty — does not overwrite
+    engineer-assigned values. Returns count of addresses assigned.
+    """
+    addr_pool = compute_aml_addresses(stations)
+    pool_idx = {"DI": 0, "DO": 0, "AI": 0, "AO": 0}
+    addr_count = 0
+
+    for row in rows:
+        if not row.cpu:
+            row.cpu = plc_name
+        if not row.tag_table:
+            row.tag_table = _TAG_TABLE_NAMES.get(row.io_type, row.io_type)
+        if not row.address:
+            io = row.io_type
+            idx = pool_idx.get(io, 0)
+            if idx < len(addr_pool.get(io, [])):
+                row.address = addr_pool[io][idx]
+                pool_idx[io] = idx + 1
+                addr_count += 1
+
+    return addr_count
 
 
 def _resolve_devices(rows) -> list[StateDevice]:
@@ -143,7 +181,7 @@ def _resolve_devices(rows) -> list[StateDevice]:
             if rx.instance and rx.instance.split(".")[0] == top_dev and rx.cpu == r.cpu
         )
         status = "Resolved" if udt else "Unresolved"
-        entry = StateDevice(idx=idx, path=path, tag=top_dev, udt=udt, sigs=sigs, status=status)
+        entry = StateDevice(idx=idx, path=path, tag=top_dev, area=r.area, udt=udt, sigs=sigs, status=status)
         seen[key] = entry
         idx += 1
 
