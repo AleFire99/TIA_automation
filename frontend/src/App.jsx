@@ -18,23 +18,19 @@ class ErrorBoundary extends Component {
 }
 
 import Icon from './components/Icon'
-import ScreenReview     from './screens/ScreenReview'
-import ScreenIODesigner from './screens/ScreenIODesigner'
-import ScreenDocuments  from './screens/ScreenDocuments'
-import ScreenHWCheck    from './screens/ScreenHWCheck'
-import ScreenConfig     from './screens/ScreenConfig'
-import ScreenRun        from './screens/ScreenRun'
+import ScreenReview  from './screens/ScreenReview'
+import ScreenHWCheck from './screens/ScreenHWCheck'
+import ScreenConfig  from './screens/ScreenConfig'
+import ScreenRun     from './screens/ScreenRun'
 
 const NAV = [
-  { key: 'review',      label: 'Plant Config', icon: 'package',  step: 1, group: 'docgen',  entry: true },
-  { key: 'io-designer', label: 'IO Layout',    icon: 'table',    step: 2, group: 'docgen'              },
-  { key: 'documents',   label: 'Documents',    icon: 'file',     step: 3, group: 'docgen'              },
-  { key: 'hw-check',    label: 'Hardware',     icon: 'cpu',      step: 4, group: 'codegen', entry: true },
-  { key: 'config',      label: 'Configure',    icon: 'settings', step: 5, group: 'codegen'             },
-  { key: 'run',         label: 'Run',          icon: 'play',     step: 6, group: 'codegen'             },
+  { key: 'review',   label: 'Plant Config', icon: 'package',  step: 1, group: 'main', entry: true },
+  { key: 'hw-check', label: 'Hardware',     icon: 'cpu',      step: 2, group: 'main', entry: true },
+  { key: 'config',   label: 'Configure',    icon: 'settings', step: 3, group: 'main'              },
+  { key: 'run',      label: 'Run',          icon: 'play',     step: 4, group: 'main'              },
 ]
 
-const GROUP_LABEL = { docgen: 'Doc Gen', codegen: 'Code Gen' }
+const GROUP_LABEL = { main: 'TIA Portal' }
 
 function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoaded }) {
   const { T, dark, setDark } = useTheme()
@@ -66,14 +62,14 @@ function Sidebar({ screen, onNavigate, collapsed, onToggle, plantLoaded, amlLoad
 
   const isLocked = (item) => {
     if (item.entry) return false
-    if (item.group === 'docgen')  return !plantLoaded
-    if (item.group === 'codegen') return !amlLoaded
+    if (!plantLoaded) return true
+    if (['config', 'run'].includes(item.key)) return !amlLoaded
     return false
   }
 
   const lockTitle = (item) => {
-    if (item.group === 'docgen')  return 'Load plant.json first'
-    if (item.group === 'codegen') return 'Upload AML file first'
+    if (!plantLoaded) return 'Load plant.json first'
+    if (['config', 'run'].includes(item.key)) return 'Upload AML file first'
     return undefined
   }
 
@@ -233,12 +229,10 @@ function Shell() {
         amlLoaded={amlLoaded}
       />
       <main style={{ flex: 1, overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {visited.has('review')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'review'      ? 'block' : 'none' }}><ScreenReview     onNavigate={navigate} plantLoaded={plantLoaded} onPlantLoaded={setPlantLoaded} /></div>}
-        {visited.has('io-designer') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'io-designer' ? 'block' : 'none' }}><ScreenIODesigner onNavigate={navigate} /></div>}
-        {visited.has('documents')   && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'documents'   ? 'block' : 'none' }}><ScreenDocuments  onNavigate={navigate} /></div>}
-        {visited.has('hw-check')    && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'hw-check'    ? 'block' : 'none' }}><ScreenHWCheck    onNavigate={navigate} amlData={amlData} onAmlData={setAmlData} plantLoaded={plantLoaded} /></div>}
-        {visited.has('config')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'      ? 'block' : 'none' }}><ScreenConfig     onNavigate={navigate} /></div>}
-        {visited.has('run')         && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'         ? 'block' : 'none' }}><ScreenRun        onNavigate={navigate} /></div>}
+        {visited.has('review')   && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'review'   ? 'block' : 'none' }}><ScreenReview  onNavigate={navigate} plantLoaded={plantLoaded} onPlantLoaded={setPlantLoaded} /></div>}
+        {visited.has('hw-check') && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'hw-check' ? 'block' : 'none' }}><ScreenHWCheck onNavigate={navigate} amlData={amlData} onAmlData={setAmlData} plantLoaded={plantLoaded} /></div>}
+        {visited.has('config')   && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'config'   ? 'block' : 'none' }}><ScreenConfig  onNavigate={navigate} /></div>}
+        {visited.has('run')      && <div style={{ position: 'absolute', inset: 0, overflow: 'auto', display: screen === 'run'      ? 'block' : 'none' }}><ScreenRun     onNavigate={navigate} /></div>}
       </main>
     </div>
   )
