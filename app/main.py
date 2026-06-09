@@ -17,7 +17,6 @@ from app.routes import (  # noqa: F401
     manifest,
     pipeline,
     plant,
-    aml_check,
 )
 
 app = FastAPI(title="NTE Process TIA Configurator", version="1.0.0")
@@ -30,9 +29,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(plant.router,     prefix="/api")
-app.include_router(aml_check.router, prefix="/api")
-app.include_router(files.router,     prefix="/api")
+app.include_router(plant.router,   prefix="/api")
+app.include_router(files.router,   prefix="/api")
 app.include_router(devices.router,   prefix="/api")
 app.include_router(dialog.router,    prefix="/api")
 app.include_router(manifest.router,  prefix="/api")
