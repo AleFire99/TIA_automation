@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useTheme } from '../theme'
-import { upload } from '../api/client'
+import { upload, post } from '../api/client'
 import Icon from '../components/Icon'
 import Btn from '../components/Btn'
 
@@ -82,6 +82,11 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData, plantLoa
   const [amlLoading, setAmlLoading] = useState(false)
   const [amlError,   setAmlError]   = useState(null)
 
+  const [checkResult, setCheckResult] = useState(null)
+  const [checking,    setChecking]    = useState(false)
+  const [checkError,  setCheckError]  = useState(null)
+  const [infoOpen,    setInfoOpen]    = useState(false)
+
   const handleXlsx = async (file) => {
     if (!file) return
     setXlsxLoading(true); setXlsxError(null)
@@ -95,13 +100,24 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData, plantLoa
 
   const handleAml = async (file) => {
     if (!file) return
-    setAmlLoading(true); setAmlError(null)
+    setAmlLoading(true); setAmlError(null); setCheckResult(null)
     try {
       const d = await upload('/upload/aml', file)
       onAmlData(d)
     } catch (e) {
       setAmlError('Parse failed: ' + e.message)
     } finally { setAmlLoading(false) }
+  }
+
+  const runCheck = async () => {
+    setChecking(true); setCheckError(null)
+    try {
+      const r = await post('/aml-check', {})
+      setCheckResult(r)
+      setInfoOpen(false)
+    } catch (e) {
+      setCheckError(e.message)
+    } finally { setChecking(false) }
   }
 
   return (
@@ -159,6 +175,81 @@ export default function ScreenHWCheck({ onNavigate, amlData, onAmlData, plantLoa
                 )
               })}
             </div>
+          </div>
+        )}
+
+        {/* Hardware validation check */}
+        {amlData && (plantLoaded || xlsxData) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Btn onClick={runCheck} disabled={checking}>
+                {checking
+                  ? <><div style={{ animation: 'spin 1s linear infinite', display: 'inline-flex' }}>
+                        <Icon name="loader" size={13} color="currentColor" />
+                      </div> Checking…</>
+                  : <><Icon name="cpu" size={13} color="currentColor" /> Run Hardware Check</>
+                }
+              </Btn>
+              {checkResult && (
+                <span style={{ fontSize: 12, color: checkResult.ok ? T.green : T.red, fontWeight: 600 }}>
+                  {checkResult.ok ? 'OK' : `${checkResult.error_count} error${checkResult.error_count !== 1 ? 's' : ''}`}
+                  {checkResult.warning_count > 0 && ` · ${checkResult.warning_count} warning${checkResult.warning_count !== 1 ? 's' : ''}`}
+                </span>
+              )}
+            </div>
+
+            {checkError && (
+              <div style={{ display: 'flex', gap: 8, padding: '10px 14px', background: T.redDim,
+                            border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6, alignItems: 'center' }}>
+                <Icon name="x" size={14} color={T.red} />
+                <span style={{ fontSize: 12, color: T.red }}>{checkError}</span>
+              </div>
+            )}
+
+            {checkResult && checkResult.errors.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 14px',
+                            background: T.redDim, border: `1px solid rgba(220,38,38,0.25)`, borderRadius: 6 }}>
+                {checkResult.errors.map((e, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                    <Icon name="x" size={13} color={T.red} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span style={{ fontSize: 12, color: T.red, fontFamily: "'JetBrains Mono',monospace" }}>{e}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {checkResult && checkResult.warnings.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 14px',
+                            background: 'rgba(245,158,11,0.08)', border: `1px solid rgba(245,158,11,0.25)`, borderRadius: 6 }}>
+                {checkResult.warnings.map((w, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                    <Icon name="alertTriangle" size={13} color={T.yellow} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <span style={{ fontSize: 12, color: T.yellow, fontFamily: "'JetBrains Mono',monospace" }}>{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {checkResult && checkResult.info.length > 0 && (
+              <div style={{ border: `1px solid ${T.border}`, borderRadius: 6, overflow: 'hidden' }}>
+                <button onClick={() => setInfoOpen(o => !o)}
+                  style={{ width: '100%', background: T.elevated, border: 'none', cursor: 'pointer',
+                            padding: '8px 14px', display: 'flex', alignItems: 'center', gap: 8,
+                            fontSize: 12, color: T.textSecondary, fontFamily: 'inherit' }}>
+                  <Icon name={infoOpen ? 'chevronDown' : 'chevronRight'} size={12} color={T.textMuted} />
+                  Details ({checkResult.info.length} lines)
+                </button>
+                {infoOpen && (
+                  <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 2,
+                                background: T.base, maxHeight: 240, overflowY: 'auto' }}>
+                    {checkResult.info.map((line, i) => (
+                      <span key={i} style={{ fontSize: 11, color: T.textSecondary,
+                                             fontFamily: "'JetBrains Mono',monospace" }}>{line}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 

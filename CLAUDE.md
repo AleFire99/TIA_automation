@@ -289,8 +289,8 @@ Override syntax in IO list `Instance` column: `XV01:UDT_SS_Valve`.
 
 | UDT | Controlling FB | VAR_IN_OUT param | Sim FB |
 |-----|----------------|------------------|--------|
-| UDT_SS_Valve | SS_valve | XV | SS_valve_simulator |
-| UDT_DS_Valve | DS_valve | XV | DS_valve_simulator |
+| UDT_SS_Valve | SS_Butterfly_valve | XV | SS_valve_simulator |
+| UDT_DS_Valve | DS_Butterfly_valve | XV | DS_valve_simulator |
 | UDT_Pinch_Valve | Pinch_valve | XV | Pinch_valve_simulator |
 | UDT_Solenoid_valve | Solenoid_valve | XY | — |
 | UDT_Gate_Door | Gate_door | gate_door | Gate_door_sim |

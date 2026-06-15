@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.routes import (  # noqa: F401
+    aml_check,
     config,
     devices,
     dialog,
@@ -29,7 +30,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(plant.router,   prefix="/api")
+app.include_router(plant.router,      prefix="/api")
+app.include_router(aml_check.router,  prefix="/api")
 app.include_router(files.router,   prefix="/api")
 app.include_router(devices.router,   prefix="/api")
 app.include_router(dialog.router,    prefix="/api")
