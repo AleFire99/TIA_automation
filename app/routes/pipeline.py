@@ -323,9 +323,8 @@ def _build_needed_type_map() -> dict[str, str]:
         fb_entry = manifest.get("fbs", {}).get(udt_name)
         if not fb_entry:
             continue
-        ctrl = fb_entry.get("ctrl")
         sim  = fb_entry.get("sim")
-        if ctrl:
+        for ctrl in fb_entry.get("ctrl") or []:
             type_to_folder[ctrl["name"]] = ""
         if sim:
             type_to_folder[sim["name"]] = ""

@@ -4,7 +4,9 @@ Resolve device instances -> UDT names and FB info from dist/library_manifest.jso
 Public API:
     load_manifest()      -> raw manifest dict
     load_udts()          -> dict[udt_name, UdtInfo]
-    load_fbs()           -> (ctrl_fbs, sim_fbs) both dict[udt_name, FbInfo]
+    load_fbs()           -> (ctrl_fbs, sim_fbs); ctrl_fbs is dict[udt_name, list[FbInfo]]
+                            (a UDT can have more than one controlling FB, e.g. Load_cells),
+                            sim_fbs is dict[udt_name, FbInfo]
     build_sig_lookup()   -> dict[frozenset[field_names], udt_name]
     detect_device_udts() -> dict[(cpu, area, device), udt_name]
     build_plant_path()   -> "Plant".Area.Dev[.DEVICES.field[.out]] or None
@@ -65,19 +67,24 @@ def load_udts() -> dict[str, UdtInfo]:
     return result
 
 
-def load_fbs() -> tuple[dict[str, FbInfo], dict[str, FbInfo]]:
-    """Return (ctrl_fbs, sim_fbs) keyed by UDT type name."""
+def load_fbs() -> tuple[dict[str, list[FbInfo]], dict[str, FbInfo]]:
+    """Return (ctrl_fbs, sim_fbs) keyed by UDT type name.
+
+    ctrl_fbs values are lists — a UDT can have more than one controlling FB
+    (e.g. UDT_Load_cells: Loading + Unloading + Pavone_DAT_1400, all sharing
+    the same VAR_IN_OUT param), so every ctrl FB must be called/instantiated.
+    """
     data = load_manifest()
-    ctrl: dict[str, FbInfo] = {}
+    ctrl: dict[str, list[FbInfo]] = {}
     sim: dict[str, FbInfo] = {}
     for udt_type, entry in data["fbs"].items():
-        if entry.get("ctrl"):
-            ctrl[udt_type] = FbInfo(
-                name=entry["ctrl"]["name"],
+        for ctrl_entry in entry.get("ctrl") or []:
+            ctrl.setdefault(udt_type, []).append(FbInfo(
+                name=ctrl_entry["name"],
                 udt_type=udt_type,
-                param_name=entry["ctrl"]["param"],
+                param_name=ctrl_entry["param"],
                 is_sim=False,
-            )
+            ))
         if entry.get("sim"):
             sim[udt_type] = FbInfo(
                 name=entry["sim"]["name"],

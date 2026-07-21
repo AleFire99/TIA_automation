@@ -130,10 +130,18 @@ def _render_fc_io_map(
 # FC_FB_Calls
 # ---------------------------------------------------------------------------
 
+def _instance_db_name(area: str, dev: str, fb: FbInfo, multi: bool) -> str:
+    """DB name for one ctrl FB's instance data. Suffixed with the FB name only
+    when a UDT has more than one controlling FB (e.g. Load_cells), so the
+    common single-FB case keeps its existing unsuffixed naming."""
+    base = f"DB_{area}.{dev}" if area else f"DB_{dev}"
+    return f"{base}_{fb.name}" if multi else base
+
+
 def _render_fc_fb_calls(
     top_udt_map: dict[tuple[str, str, str], str],
     cpu: str,
-    ctrl_fbs: dict[str, FbInfo],
+    ctrl_fbs: dict[str, list[FbInfo]],
     udts: dict[str, UdtInfo],
 ) -> str:
     env = _jinja_env()
@@ -143,13 +151,16 @@ def _render_fc_fb_calls(
     for (c, area, dev), udt in sorted(top_udt_map.items()):
         if c != cpu:
             continue
-        if udt not in ctrl_fbs:
+        fbs = ctrl_fbs.get(udt)
+        if not fbs:
             print(f"  [WARN] No controlling FB for UDT '{udt}' ({dev}) — skipped in FB_Calls")
             continue
-        fb = ctrl_fbs[udt]
-        db_name = f"DB_{area}.{dev}" if area else f"DB_{dev}"
         plant = f'"Plant".{area}.{dev}' if area else f'"Plant".{dev}'
-        lines = [f'"{db_name}"({fb.param_name} := {plant});']
+        multi = len(fbs) > 1
+        lines = [
+            f'"{_instance_db_name(area, dev, fb, multi)}"({fb.param_name} := {plant});'
+            for fb in fbs
+        ]
         udt_info = udts.get(udt)
         if udt_info:
             if udt_info.cmd_ack:
@@ -223,7 +234,7 @@ def stage_cpu(
     rows: list[Row],
     cpu: str,
     udts: dict[str, UdtInfo],
-    ctrl_fbs: dict[str, FbInfo],
+    ctrl_fbs: dict[str, list[FbInfo]],
     sim_fbs: dict[str, FbInfo],
 ) -> None:
     out_blocks.mkdir(parents=True, exist_ok=True)
@@ -260,19 +271,22 @@ def stage_cpu(
     )
     print(f"  1 - Mapping/FB_Calls.s7dcl")
 
-    # 1 - Mapping/Instances/<Area>/<Device>.db
+    # 1 - Mapping/Instances/<Area>/<Device>.db (one instance DB per ctrl FB)
     for (c, area, dev), udt in sorted(top_udt_map.items()):
         if c != cpu or udt not in ctrl_fbs:
             continue
+        fbs = ctrl_fbs[udt]
+        multi = len(fbs) > 1
         folder = mapping / "Instances" / (area or "")
         folder.mkdir(parents=True, exist_ok=True)
-        db_name = f"DB_{area}.{dev}" if area else f"DB_{dev}"
-        fname = f"{db_name}.s7dcl"
-        (folder / fname).write_text(
-            _render_instance_db(db_name, ctrl_fbs[udt].name), encoding="utf-8"
-        )
-        label = f"1 - Mapping/Instances/{area}/{fname}" if area else f"1 - Mapping/Instances/{fname}"
-        print(f"  {label}")
+        for fb in fbs:
+            db_name = _instance_db_name(area, dev, fb, multi)
+            fname = f"{db_name}.s7dcl"
+            (folder / fname).write_text(
+                _render_instance_db(db_name, fb.name), encoding="utf-8"
+            )
+            label = f"1 - Mapping/Instances/{area}/{fname}" if area else f"1 - Mapping/Instances/{fname}"
+            print(f"  {label}")
 
     # 2 - Simulation/
     sim_dir = out_blocks / "2 - Simulation"
@@ -305,7 +319,7 @@ def generate_all(
     rows: list[Row],
     top_udt_map: dict[tuple[str, str, str], str],
     udts: dict[str, UdtInfo],
-    ctrl_fbs: dict[str, FbInfo],
+    ctrl_fbs: dict[str, list[FbInfo]],
     sim_fbs: dict[str, FbInfo],
     out_dir: Path,
 ) -> list[str]:

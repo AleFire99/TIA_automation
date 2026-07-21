@@ -316,8 +316,8 @@ def try_instantiate(ts, project, lib_path: Path | None = None) -> None:
     udt_names: list[str] = list(manifest.get("udts", {}).keys())
     fb_names: list[str] = []
     for entry in manifest.get("fbs", {}).values():
-        if entry.get("ctrl"):
-            fb_names.append(entry["ctrl"]["name"])
+        for ctrl_entry in entry.get("ctrl") or []:
+            fb_names.append(ctrl_entry["name"])
         if entry.get("sim"):
             fb_names.append(entry["sim"]["name"])
     fb_names = list(dict.fromkeys(fb_names))
