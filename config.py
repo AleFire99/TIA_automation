@@ -46,9 +46,9 @@ LIBRARY_PATH = _resolve_library()
 TIA_PROJECT_PATH = Path(os.getenv("TIA_PROJECT_PATH", ""))
 TIA_PLC_NAME     = os.getenv("TIA_PLC_NAME", "PLC_1")
 
-# ─── TIA Portal API paths (for pythonnet/Openness — V20) ────────────────────
-TIA_PUBLIC_API = Path(r"C:\Program Files\Siemens\Automation\Portal V20\PublicAPI\V20")
-TIA_BIN_API    = Path(r"C:\Program Files\Siemens\Automation\Portal V20\Bin\PublicAPI")
+# ─── TIA Portal API paths (for pythonnet/Openness — V21) ────────────────────
+TIA_PUBLIC_API = Path(r"C:\Program Files\Siemens\Automation\Portal V21\PublicAPI\V21\net48")
+TIA_BIN_API    = Path(r"C:\Program Files\Siemens\Automation\Portal V21\Bin\PublicAPI")
 
 # ─── Library sources (from tia-knowledge — for --import-library fallback) ────
 def _resolve_knowledge_sources() -> tuple[Path, Path]:

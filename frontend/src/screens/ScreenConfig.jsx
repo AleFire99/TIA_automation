@@ -64,7 +64,7 @@ export default function ScreenConfig({ onNavigate }) {
                    onChange={v => set('output_dir', v)} mono suffix="Browse…"
                    onBrowse={() => browseFolder('Select folder for new TIA project').then(p => p && set('output_dir', p))} />
             <div style={{ fontSize: 11, color: T.textMuted, marginTop: -8 }}>
-              New TIA Portal V20 project <code style={{ fontFamily: "'JetBrains Mono',monospace" }}>
+              New TIA Portal V21 project <code style={{ fontFamily: "'JetBrains Mono',monospace" }}>
                 {cfg.project_name || 'project_name'}</code> will be created here.
               Existing project with same name will be overwritten.
             </div>

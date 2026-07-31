@@ -305,7 +305,7 @@ Source of truth: `dist/library_manifest.json` (from tia-knowledge).
 
 ---
 
-## Known Gotchas — TIA Portal V20 / siemens_tia_scripting v1.2.1
+## Known Gotchas — TIA Portal V21 / siemens_tia_scripting v1.2.1
 
 1. `version.instantiate()` NullReferenceException from GlobalLibrary — use project library
    copy via pythonnet (see `tests/test_bulk_lib_instantiate.py` Approach C)
