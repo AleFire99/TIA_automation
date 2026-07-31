@@ -576,9 +576,9 @@ def main() -> None:
     )
     parser.add_argument("--project",  required=True, help="Project name (matches generated/<project>/)")
     parser.add_argument("--hardware", default=None,  help="Path to AML file (required for --create-project)")
-    parser.add_argument("--library",  default=None,  help="Path to .al20 library file (default: cfg.LIBRARY_PATH)")
+    parser.add_argument("--library",  default=None,  help="Path to .al21 library file (default: cfg.LIBRARY_PATH)")
     parser.add_argument("--plc",      default=None,  help="Target PLC name (default: first PLC)")
-    parser.add_argument("--tia-version", default=None, help="TIA Portal version string (e.g. 'V20')")
+    parser.add_argument("--tia-version", default=None, help="TIA Portal version string (e.g. 'V21')")
 
     parser.add_argument("--create-project",   action="store_true", help="Start TIA Portal, create project, import AML, open library")
     parser.add_argument("--try-instantiate",  action="store_true", help="Instantiate AleFire-Library types from GlobalLibrary API (fresh proxy via open_global_library)")

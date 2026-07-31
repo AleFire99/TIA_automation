@@ -12,8 +12,8 @@ manifest_url = "http://localhost:8080/api/manifest"
 # Can be absolute or relative to this config.toml
 manifest_path = "../tia-knowledge/dist/library_manifest.json"
 
-# AleFire-Library .al20 file (lives inside tia-knowledge)
-library_path  = "../tia-knowledge/library/AleFire-Library/AleFire-Library.al20"
+# AleFire-Library .al21 file (lives inside tia-knowledge)
+library_path  = "../tia-knowledge/library/AleFire-Library_V21/AleFire-Library_V21.al21"
 
 # Paths to library source files (used by --import-library fallback in tia_import.py)
 fb_sources  = "../tia-knowledge/raw/Types"

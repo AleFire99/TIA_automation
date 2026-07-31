@@ -2,7 +2,7 @@
 Generate PLC tag table XML files from an Excel IO list.
 
 Outputs under generated/<project>/PLC_1/PLC tags/<CPU>/<Tag_Table>.xml
-in TIA Portal V20 Document format.
+in TIA Portal V21 Document format.
 
 Usage:
     uv run python automation/io_pipeline/generate_tag_tables.py --project my_project
@@ -84,12 +84,12 @@ def validate(rows: list[Row]) -> tuple[list[str], list[str], set[str]]:
 
 
 # ---------------------------------------------------------------------------
-# XML builder — TIA V20 Document format
+# XML builder — TIA V21 Document format
 # ---------------------------------------------------------------------------
 
 def _build_xml(table_name: str, tag_rows: list[Row]) -> str:
     root = ET.Element("Document")
-    ET.SubElement(root, "Engineering", {"version": "V20"})
+    ET.SubElement(root, "Engineering", {"version": "V21"})
 
     table = ET.SubElement(root, "SW.Tags.PlcTagTable", {"ID": "0"})
     al = ET.SubElement(table, "AttributeList")

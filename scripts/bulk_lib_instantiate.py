@@ -20,9 +20,9 @@ import re
 from pathlib import Path
 from packaging.version import Version
 
-LIBRARY_PATH   = Path(r"C:\Users\user015\Desktop\Projects\Libreria software\AleFire-Library\AleFire-Library.al20")
-TIA_PUBLIC_API = Path(r"C:\Program Files\Siemens\Automation\Portal V20\PublicAPI\V20")
-TIA_BIN_API    = Path(r"C:\Program Files\Siemens\Automation\Portal V20\Bin\PublicAPI")
+LIBRARY_PATH   = Path(r"C:\Users\user015\Desktop\Projects\Libreria software\AleFire-Library\AleFire-Library.al21")
+TIA_PUBLIC_API = Path(r"C:\Program Files\Siemens\Automation\Portal V21\PublicAPI\V21\net48")
+TIA_BIN_API    = Path(r"C:\Program Files\Siemens\Automation\Portal V21\Bin\PublicAPI")
 
 # Folder path prefix to strip when mapping to PLC folder
 STRIP_PREFIX = "Types/99 - Library/"
@@ -68,7 +68,7 @@ def _pn_bootstrap():
     sys.path.insert(0, str(TIA_PUBLIC_API))
     if TIA_BIN_API.exists():
         sys.path.insert(0, str(TIA_BIN_API))
-    clr.AddReference("Siemens.Engineering")
+    clr.AddReference("Siemens.Engineering.Base")
     import System
     return System
 

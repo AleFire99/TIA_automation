@@ -174,7 +174,7 @@ def _create_project(project_name: str, tia_dir: str):
 
     logs = []
 
-    logs.append({"level": "INFO", "text": "Launching TIA Portal V20…"})
+    logs.append({"level": "INFO", "text": "Launching TIA Portal V21…"})
     portal = ts.open_portal(portal_mode=ts.Enums.PortalMode.WithGraphicalUserInterface)
     logs.append({"level": "INFO", "text": "TIA Portal open"})
 
@@ -357,7 +357,7 @@ async def _step_libcopy(project_name: str, cfg_s, portal, plc, project):
         sys.path.insert(0, str(cfg.TIA_PUBLIC_API))
         if cfg.TIA_BIN_API.exists():
             sys.path.insert(0, str(cfg.TIA_BIN_API))
-        clr.AddReference("Siemens.Engineering")
+        clr.AddReference("Siemens.Engineering.Base")
         import System
         import Siemens.Engineering as SE
         from Siemens.Engineering import TiaPortal
@@ -524,7 +524,7 @@ async def _step_import_tags(project_name: str, cfg_s, portal, plc, project):
 async def _step_prodiag(project_name: str, cfg_s, portal, plc, project):
     """Create '3 - Alarms' block group via import_blocks folder-hierarchy recreation.
 
-    TIA Openness V20 has no ProDiag FB creation API — the block must be added
+    TIA Openness V21 has no ProDiag FB creation API — the block must be added
     manually after the pipeline completes:
       Program blocks → 3 - Alarms → Add new block → FB → Language: ProDiag
     TIA will auto-generate the instance DB and alarm OBs.
